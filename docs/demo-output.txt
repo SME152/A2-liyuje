@@ -1,0 +1,388 @@
+Compiled 21 source files into bin\.
+Running AssignmentTwo...
+  Session journal: logs\session.journal and web-demo\data\session.js.
+
+============================================================
+PART 1 - Modelling the park's people
+============================================================
+Staff   Staff[id=101, name=Maya Chen, age=34, role=Attraction operator]
+Staff   Staff[id=102, name=Ravi Patel, age=41, role=Safety inspector]
+Visitor Visitor[id=201, name=Aiko Tanaka, age=22, ticket=Day pass]
+Visitor Visitor[id=202, name=Ben Carter, age=35, ticket=Annual pass]
+Visitor Visitor[id=203, name=Chloe Nguyen, age=9, ticket=Group pass]
+Visitor Visitor[id=204, name=Diego Ramos, age=47, ticket=Day pass]
+Visitor Visitor[id=205, name=Ella Novak, age=30, ticket=Annual pass]
+Visitor Visitor[id=206, name=Finn O'Brien, age=22, ticket=Day pass]
+
+Visitors as they arrived:
+  1. Visitor[id=204, name=Diego Ramos, age=47, ticket=Day pass]
+  2. Visitor[id=203, name=Chloe Nguyen, age=9, ticket=Group pass]
+  3. Visitor[id=205, name=Ella Novak, age=30, ticket=Annual pass]
+  4. Visitor[id=201, name=Aiko Tanaka, age=22, ticket=Day pass]
+  5. Visitor[id=202, name=Ben Carter, age=35, ticket=Annual pass]
+  6. Visitor[id=206, name=Finn O'Brien, age=22, ticket=Day pass]
+Visitors sorted by age (youngest first):
+  1. Visitor[id=203, name=Chloe Nguyen, age=9, ticket=Group pass]
+  2. Visitor[id=201, name=Aiko Tanaka, age=22, ticket=Day pass]
+  3. Visitor[id=206, name=Finn O'Brien, age=22, ticket=Day pass]
+  4. Visitor[id=205, name=Ella Novak, age=30, ticket=Annual pass]
+  5. Visitor[id=202, name=Ben Carter, age=35, ticket=Annual pass]
+  6. Visitor[id=204, name=Diego Ramos, age=47, ticket=Day pass]
+
+A second object for visitor 201 counts as the same person: true
+
+Refused to create a visitor -> Person id must be digits only: 20A
+Refused to change an age    -> Age must be between 0 and 120: -5
+Visitor 201 is untouched: Visitor[id=201, name=Aiko Tanaka, age=22, ticket=Day pass]
+
+============================================================
+PART 2 - Modelling the park's attractions
+============================================================
+Built Ride[Dragon Coaster (501), seats per cycle=4, waiting=0, served=0, cycles=0, operator=none, inspection=open, never inspected]
+Built Show[Dolphin Show (502), seats per cycle=30, waiting=0, served=0, cycles=0, operator=none, duration=25 min]
+Built Toilet[Main Gate Toilets (601), accessible=true, status=open, never inspected]
+
+  Nadia Farouk (103) is now operating Dragon Coaster (501).
+  Owen Wright (104) is now operating Dolphin Show (502).
+  Nadia Farouk (103) hands over Dragon Coaster (501) to Owen Wright (104).
+  Owen Wright (104) has been removed from Dragon Coaster (501).
+  Dragon Coaster has an operator: false
+  Nadia Farouk (103) is now operating Dragon Coaster (501).
+
+  Dragon Coaster (501) is now CLOSED while Priya Raman (105) carries out the inspection.
+  Ride open to visitors while the check runs: false
+  Dragon Coaster (501) inspection recorded: Wheel bearings replaced, restraints checked. It is open again.
+  Ride open again afterwards: true
+
+Priya Raman (105) starts an inspection of the Main Gate Toilets (601).
+  Main Gate Toilets (601) is now CLOSED while Priya Raman (105) carries out the inspection.
+  Main Gate Toilets (601) inspection recorded: Deep cleaned and restocked. It is open again.
+  Status: open, last inspection: Deep cleaned and restocked
+  Inspection records: ride 1, toilet 1.
+  The Dolphin Show can be inspected: false
+
+============================================================
+PART 3 - The waiting line
+============================================================
+Four visitors join River Rapids (503) in this order:
+  Grace Kim (301) joined the line at River Rapids (503). There is now 1 visitor waiting.
+  Hugo Silva (302) joined the line at River Rapids (503). There are now 2 visitors waiting.
+  Iris Chen (303) joined the line at River Rapids (503). There are now 3 visitors waiting.
+  Jonah Blake (304) joined the line at River Rapids (503). There are now 4 visitors waiting.
+
+  Line at River Rapids (503) (4 waiting, front first):
+    1. Grace Kim (301, age 26)
+    2. Hugo Silva (302, age 38)
+    3. Iris Chen (303, age 19)
+    4. Jonah Blake (304, age 44)
+
+The visitor at the front is served next:
+  Next to be served at River Rapids (503): Grace Kim (301).
+
+  Line at River Rapids (503) (3 waiting, front first):
+    1. Hugo Silva (302, age 38)
+    2. Iris Chen (303, age 19)
+    3. Jonah Blake (304, age 44)
+
+Emptying the line one visitor at a time:
+  Next to be served at River Rapids (503): Hugo Silva (302).
+  Next to be served at River Rapids (503): Iris Chen (303).
+  Next to be served at River Rapids (503): Jonah Blake (304).
+
+  Nobody is waiting at River Rapids (503), so there is no next visitor.
+
+============================================================
+PART 4 - The visit history
+============================================================
+Recording everybody the circus serves today:
+  Recorded Amara Osei (311) in the visit history of Starlight Circus (504).
+  Recorded Bruno Costa (312) in the visit history of Starlight Circus (504).
+  Recorded Chen Wei (313) in the visit history of Starlight Circus (504).
+  Recorded Dara Novak (314) in the visit history of Starlight Circus (504).
+  Recorded Amara Osei (311) in the visit history of Starlight Circus (504).
+
+  Visit history of Starlight Circus (504) contains Amara Osei (311): true
+  Visit history of Starlight Circus (504) contains Amara Osei (311): true
+  Visit history of Starlight Circus (504) holds 5 visits.
+  Visit history of Starlight Circus (504) was reached by 4 different visitors.
+
+  Visit history of Starlight Circus (504) in service order:
+    1. Visitor[id=311, name=Amara Osei, age=31, ticket=Annual pass]
+    2. Visitor[id=312, name=Bruno Costa, age=17, ticket=Day pass]
+    3. Visitor[id=313, name=Chen Wei, age=31, ticket=Day pass]
+    4. Visitor[id=314, name=Dara Novak, age=8, ticket=Group pass]
+    5. Visitor[id=311, name=Amara Osei, age=31, ticket=Annual pass]
+
+  Visit history of Starlight Circus (504) ordered by age:
+    1. Visitor[id=314, name=Dara Novak, age=8, ticket=Group pass]
+    2. Visitor[id=312, name=Bruno Costa, age=17, ticket=Day pass]
+    3. Visitor[id=311, name=Amara Osei, age=31, ticket=Annual pass]
+    4. Visitor[id=311, name=Amara Osei, age=31, ticket=Annual pass]
+    5. Visitor[id=313, name=Chen Wei, age=31, ticket=Day pass]
+
+  Visit history of Starlight Circus (504) ordered by name, then ticket type:
+    1. Visitor[id=311, name=Amara Osei, age=31, ticket=Annual pass]
+    2. Visitor[id=311, name=Amara Osei, age=31, ticket=Annual pass]
+    3. Visitor[id=312, name=Bruno Costa, age=17, ticket=Day pass]
+    4. Visitor[id=313, name=Chen Wei, age=31, ticket=Day pass]
+    5. Visitor[id=314, name=Dara Novak, age=8, ticket=Group pass]
+
+============================================================
+PART 5 - Operating an attraction
+============================================================
+  Nina Petrov (106) is now operating Comet Twist (505).
+  Tomas Reyes (107) is now operating Sunset Parade (506).
+
+Before any cycle: waiting=0, served=0, cycles=0
+
+A ride whose line is empty:
+  Comet Twist (505) did not run: nobody is waiting.
+
+Five visitors join Comet Twist, then it runs two cycles:
+  Leo Marsh (321) joined the line at Comet Twist (505). There is now 1 visitor waiting.
+  Mina Sato (322) joined the line at Comet Twist (505). There are now 2 visitors waiting.
+  Noah Berger (323) joined the line at Comet Twist (505). There are now 3 visitors waiting.
+  Olivia Grant (324) joined the line at Comet Twist (505). There are now 4 visitors waiting.
+  Pavel Horak (325) joined the line at Comet Twist (505). There are now 5 visitors waiting.
+  Comet Twist (505) starts cycle 1 with 3 visitors from the line.
+  Recorded Leo Marsh (321) in the visit history of Comet Twist (505).
+  Recorded Mina Sato (322) in the visit history of Comet Twist (505).
+  Recorded Noah Berger (323) in the visit history of Comet Twist (505).
+  Comet Twist (505) finished cycle 1 with 3 served and 2 still waiting.
+  Comet Twist (505) starts cycle 2 with 2 visitors from the line.
+  Recorded Olivia Grant (324) in the visit history of Comet Twist (505).
+  Recorded Pavel Horak (325) in the visit history of Comet Twist (505).
+  Comet Twist (505) finished cycle 2 with 2 served and 0 still waiting.
+
+The same ride, now with an empty line again:
+  Comet Twist (505) did not run: nobody is waiting.
+
+With the operator taken away:
+  Nina Petrov (106) has been removed from Comet Twist (505).
+  Quinn Doyle (326) joined the line at Comet Twist (505). There is now 1 visitor waiting.
+  Comet Twist (505) did not run: no operator is assigned.
+
+With the ride closed for an inspection:
+  Nina Petrov (106) is now operating Comet Twist (505).
+  Comet Twist (505) is now CLOSED while Sofia Almeida (108) carries out the inspection.
+  Comet Twist (505) did not run: it is closed for inspection.
+  Comet Twist (505) inspection recorded: Track bolts torqued, harnesses re-tested. It is open again.
+
+After the inspection:
+  Comet Twist (505) starts cycle 3 with 1 visitor from the line.
+  Recorded Quinn Doyle (326) in the visit history of Comet Twist (505).
+  Comet Twist (505) finished cycle 3 with 1 served and 0 still waiting.
+
+A show with nobody waiting still performs:
+  Sunset Parade (506) starts cycle 1 with 0 visitors from the line.
+  Sunset Parade (506) finished cycle 1 with nobody to serve, and it still counts as a cycle.
+
+Then four visitors arrive for the next performance:
+  Leo Marsh (321) joined the line at Sunset Parade (506). There is now 1 visitor waiting.
+  Mina Sato (322) joined the line at Sunset Parade (506). There are now 2 visitors waiting.
+  Noah Berger (323) joined the line at Sunset Parade (506). There are now 3 visitors waiting.
+  Olivia Grant (324) joined the line at Sunset Parade (506). There are now 4 visitors waiting.
+  Sunset Parade (506) starts cycle 2 with 4 visitors from the line.
+  Recorded Leo Marsh (321) in the visit history of Sunset Parade (506).
+  Recorded Mina Sato (322) in the visit history of Sunset Parade (506).
+  Recorded Noah Berger (323) in the visit history of Sunset Parade (506).
+  Recorded Olivia Grant (324) in the visit history of Sunset Parade (506).
+  Sunset Parade (506) finished cycle 2 with 4 served and 0 still waiting.
+
+After all of that:
+  Comet Twist: Ride[Comet Twist (505), seats per cycle=3, waiting=0, served=6, cycles=3, operator=Nina Petrov (106), inspection=open, last inspection: Track bolts torqued, harnesses re-tested]
+  Sunset Parade: Show[Sunset Parade (506), seats per cycle=12, waiting=0, served=4, cycles=2, operator=Tomas Reyes (107), duration=20 min]
+
+  The line at Comet Twist (505) is empty.
+  Visit history of Sunset Parade (506) in service order:
+    1. Visitor[id=321, name=Leo Marsh, age=24, ticket=Day pass]
+    2. Visitor[id=322, name=Mina Sato, age=28, ticket=Day pass]
+    3. Visitor[id=323, name=Noah Berger, age=12, ticket=Group pass]
+    4. Visitor[id=324, name=Olivia Grant, age=33, ticket=Day pass]
+
+============================================================
+PART 6 - Managing the park
+============================================================
+  Registered ride Thunder Loop (701) with 4 seats per cycle.
+  Registered show Harbour Lights (702) with 25 seats per cycle.
+  Registered ride Sky Wheel (703) with 6 seats per cycle.
+  Refused the duplicate id -> Attraction id 701 is already used by Thunder Loop
+
+  Looked up attraction 702: Show Harbour Lights (702), 0 seats served so far.
+  Looked up attraction 999: no attraction with that id.
+  The park knows attraction 703: true
+  Kenji Watanabe (109) is now operating Thunder Loop (701).
+  Lucia Ferrer (110) is now operating Harbour Lights (702).
+  Marco Bassi (111) is now operating Sky Wheel (703).
+
+  Admitted Rosa Delgado (801). 1 different visitor so far.
+  Admitted Samuel Okoro (802). 2 different visitors so far.
+  Admitted Tia Brennan (803). 3 different visitors so far.
+  Admitted Uma Krishnan (804). 4 different visitors so far.
+  Admitted Victor Hale (805). 5 different visitors so far.
+  Admitted Wen Li (806). 6 different visitors so far.
+  Rosa Delgado (801) is already inside the park, so the count stays at 6.
+
+  Rosa Delgado (801) joined the line at Thunder Loop (701). There is now 1 visitor waiting.
+  Samuel Okoro (802) joined the line at Thunder Loop (701). There are now 2 visitors waiting.
+  Tia Brennan (803) joined the line at Thunder Loop (701). There are now 3 visitors waiting.
+  Uma Krishnan (804) joined the line at Thunder Loop (701). There are now 4 visitors waiting.
+  Rosa Delgado (801) joined the line at Sky Wheel (703). There is now 1 visitor waiting.
+  Victor Hale (805) joined the line at Sky Wheel (703). There are now 2 visitors waiting.
+  Wen Li (806) joined the line at Sky Wheel (703). There are now 3 visitors waiting.
+  Rosa Delgado (801) joined the line at Harbour Lights (702). There is now 1 visitor waiting.
+  Samuel Okoro (802) joined the line at Harbour Lights (702). There are now 2 visitors waiting.
+
+  Thunder Loop (701) starts cycle 1 with 4 visitors from the line.
+  Recorded Rosa Delgado (801) in the visit history of Thunder Loop (701).
+  Recorded Samuel Okoro (802) in the visit history of Thunder Loop (701).
+  Recorded Tia Brennan (803) in the visit history of Thunder Loop (701).
+  Recorded Uma Krishnan (804) in the visit history of Thunder Loop (701).
+  Thunder Loop (701) finished cycle 1 with 4 served and 0 still waiting.
+  Sky Wheel (703) starts cycle 1 with 3 visitors from the line.
+  Recorded Rosa Delgado (801) in the visit history of Sky Wheel (703).
+  Recorded Victor Hale (805) in the visit history of Sky Wheel (703).
+  Recorded Wen Li (806) in the visit history of Sky Wheel (703).
+  Sky Wheel (703) finished cycle 1 with 3 served and 0 still waiting.
+  Harbour Lights (702) starts cycle 1 with 2 visitors from the line.
+  Recorded Rosa Delgado (801) in the visit history of Harbour Lights (702).
+  Recorded Samuel Okoro (802) in the visit history of Harbour Lights (702).
+  Harbour Lights (702) finished cycle 1 with 2 served and 0 still waiting.
+
+  Southern Cross Fun Park has 3 attractions registered:
+    Ride[Thunder Loop (701), seats per cycle=4, waiting=0, served=4, cycles=1, operator=Kenji Watanabe (109), inspection=open, never inspected]
+    Show[Harbour Lights (702), seats per cycle=25, waiting=0, served=2, cycles=1, operator=Lucia Ferrer (110), duration=18 min]
+    Ride[Sky Wheel (703), seats per cycle=6, waiting=0, served=3, cycles=1, operator=Marco Bassi (111), inspection=open, never inspected]
+
+  Seats served at each attraction:
+    Thunder Loop (701): 4 seats, 4 different visitors, 1 cycle
+    Harbour Lights (702): 2 seats, 2 different visitors, 1 cycle
+    Sky Wheel (703): 3 seats, 3 different visitors, 1 cycle
+  Park-wide seats served: 9
+  Park-wide distinct visitors served: 6
+  Visitors admitted at the gate: 6
+
+============================================================
+PART 7 - Backing up and restoring the park
+============================================================
+  Registered ride Comet Coaster (901) with 2 seats per cycle.
+  Registered show Water and Light Show (902) with 15 seats per cycle.
+  Iris Novak (121) is now operating Comet Coaster (901).
+  Pieter Vos (122) is now operating Water and Light Show (902).
+  Isaac Newman (921) joined the line at Comet Coaster (901). There is now 1 visitor waiting.
+  Jade Whitlock (922) joined the line at Comet Coaster (901). There are now 2 visitors waiting.
+  Kai Lindqvist (923) joined the line at Comet Coaster (901). There are now 3 visitors waiting.
+  Lena Moreau (924) joined the line at Water and Light Show (902). There is now 1 visitor waiting.
+  Milo Duarte (925) joined the line at Water and Light Show (902). There are now 2 visitors waiting.
+  Comet Coaster (901) starts cycle 1 with 2 visitors from the line.
+  Recorded Isaac Newman (921) in the visit history of Comet Coaster (901).
+  Recorded Jade Whitlock (922) in the visit history of Comet Coaster (901).
+  Comet Coaster (901) finished cycle 1 with 2 served and 1 still waiting.
+  Water and Light Show (902) starts cycle 1 with 2 visitors from the line.
+  Recorded Lena Moreau (924) in the visit history of Water and Light Show (902).
+  Recorded Milo Duarte (925) in the visit history of Water and Light Show (902).
+  Water and Light Show (902) finished cycle 1 with 2 served and 0 still waiting.
+
+The park before saving:
+  Blue Harbour Park has 2 attractions registered:
+    Ride[Comet Coaster (901), seats per cycle=2, waiting=1, served=2, cycles=1, operator=Iris Novak (121), inspection=open, never inspected]
+    Show[Water and Light Show (902), seats per cycle=15, waiting=0, served=2, cycles=1, operator=Pieter Vos (122), duration=22 min]
+  Saved 18 records to data\park-backup.txt.
+  Registered ride Comet Coaster (901) with 2 seats per cycle.
+  Registered show Water and Light Show (902) with 15 seats per cycle.
+  Kai Lindqvist (923) joined the line at Comet Coaster (901). There is now 1 visitor waiting.
+  Recorded Isaac Newman (921) in the visit history of Comet Coaster (901).
+  Recorded Jade Whitlock (922) in the visit history of Comet Coaster (901).
+  Recorded Lena Moreau (924) in the visit history of Water and Light Show (902).
+  Recorded Milo Duarte (925) in the visit history of Water and Light Show (902).
+  Iris Novak (121) is now operating Comet Coaster (901).
+  Pieter Vos (122) is now operating Water and Light Show (902).
+  Restored 2 attractions from data\park-backup.txt with no problems.
+
+The park after restoring that file:
+  Blue Harbour Park has 2 attractions registered:
+    Ride[Comet Coaster (901), seats per cycle=2, waiting=1, served=2, cycles=1, operator=Iris Novak (121), inspection=open, never inspected]
+    Show[Water and Light Show (902), seats per cycle=15, waiting=0, served=2, cycles=1, operator=Pieter Vos (122), duration=22 min]
+
+Restored park matches the saved park: true
+
+A damaged backup file:
+  Registered ride Old Mill (903) with 3 seats per cycle.
+  Skipped line 6 (RIDE|904|Half Built Ride|many|131): a value that should be a number is not one.
+  Skipped line 7 (ATTRACTION|905|Mystery Machine|2|131): unknown record type 'ATTRACTION'
+  Skipped line 8 (QUEUE|903|999): no visitor record for id 999
+  Otto Fischer (931) joined the line at Old Mill (903). There is now 1 visitor waiting.
+  Recorded Otto Fischer (931) in the visit history of Old Mill (903).
+  Noor Haddad (131) is now operating Old Mill (903).
+  Restored 1 attraction from data\park-damaged.txt; 3 damaged lines were skipped.
+  Carried on with 1 attraction from that file.
+
+  Handled a missing file: No backup file at D:\Ëï¾²×÷Òµ\A2-liyuje\data\no-such-backup.txt
+
+============================================================
+PART 8 - Running the park concurrently
+============================================================
+  Registered ride Canyon Racer (951) with 3 seats per cycle.
+  Registered ride Creek Rapids (952) with 4 seats per cycle.
+  Registered show Riverbank Show (953) with 20 seats per cycle.
+  Registered show Lantern Parade (954) with 10 seats per cycle.
+  Ade Balogun (141) is now operating Canyon Racer (951).
+  Bethan Pryce (142) is now operating Creek Rapids (952).
+  Carlo Rinaldi (143) is now operating Riverbank Show (953).
+  Dagny Holm (144) is now operating Lantern Parade (954).
+  Elena Rossi (1001) joined the line at Canyon Racer (951). There is now 1 visitor waiting.
+  Faisal Rahman (1002) joined the line at Canyon Racer (951). There are now 2 visitors waiting.
+  Greta Jansen (1003) joined the line at Canyon Racer (951). There are now 3 visitors waiting.
+  Hyun Park (1004) joined the line at Canyon Racer (951). There are now 4 visitors waiting.
+  Imani Cole (1005) joined the line at Canyon Racer (951). There are now 5 visitors waiting.
+  Jonas Weber (1006) joined the line at Canyon Racer (951). There are now 6 visitors waiting.
+  Kavya Nair (1007) joined the line at Creek Rapids (952). There is now 1 visitor waiting.
+  Liam Doyle (1008) joined the line at Creek Rapids (952). There are now 2 visitors waiting.
+  Mira Haddad (1009) joined the line at Creek Rapids (952). There are now 3 visitors waiting.
+  Nils Andersen (1010) joined the line at Creek Rapids (952). There are now 4 visitors waiting.
+  Oona Kelly (1011) joined the line at Riverbank Show (953). There is now 1 visitor waiting.
+  Pablo Serrano (1012) joined the line at Riverbank Show (953). There are now 2 visitors waiting.
+
+  4 attractions start running in parallel, 2 cycles each.
+  Canyon Racer (951) starts cycle 1 with 3 visitors from the line.
+  Recorded Elena Rossi (1001) in the visit history of Canyon Racer (951).
+  Recorded Faisal Rahman (1002) in the visit history of Canyon Racer (951).
+  Recorded Greta Jansen (1003) in the visit history of Canyon Racer (951).
+  Creek Rapids (952) starts cycle 1 with 4 visitors from the line.
+  Recorded Kavya Nair (1007) in the visit history of Creek Rapids (952).
+  Recorded Liam Doyle (1008) in the visit history of Creek Rapids (952).
+  Recorded Mira Haddad (1009) in the visit history of Creek Rapids (952).
+  Recorded Nils Andersen (1010) in the visit history of Creek Rapids (952).
+  Riverbank Show (953) starts cycle 1 with 2 visitors from the line.
+  Lantern Parade (954) starts cycle 1 with 0 visitors from the line.
+  Lantern Parade (954) finished cycle 1 with nobody to serve, and it still counts as a cycle.
+  Lantern Parade (954) starts cycle 2 with 0 visitors from the line.
+  Lantern Parade (954) finished cycle 2 with nobody to serve, and it still counts as a cycle.
+  Canyon Racer (951) finished cycle 1 with 3 served and 3 still waiting.
+  Creek Rapids (952) finished cycle 1 with 4 served and 0 still waiting.
+  Creek Rapids (952) did not run: nobody is waiting.
+  Recorded Oona Kelly (1011) in the visit history of Riverbank Show (953).
+  Recorded Pablo Serrano (1012) in the visit history of Riverbank Show (953).
+  Riverbank Show (953) finished cycle 1 with 2 served and 0 still waiting.
+  Riverbank Show (953) starts cycle 2 with 0 visitors from the line.
+  Riverbank Show (953) finished cycle 2 with nobody to serve, and it still counts as a cycle.
+  Canyon Racer (951) starts cycle 2 with 3 visitors from the line.
+  Recorded Hyun Park (1004) in the visit history of Canyon Racer (951).
+  Recorded Imani Cole (1005) in the visit history of Canyon Racer (951).
+  Recorded Jonas Weber (1006) in the visit history of Canyon Racer (951).
+  Canyon Racer (951) finished cycle 2 with 3 served and 0 still waiting.
+  Every attraction has finished. Seats served during this run: 12
+
+  Seats served at each attraction:
+    Canyon Racer (951): 6 seats, 6 different visitors, 2 cycles
+    Creek Rapids (952): 4 seats, 4 different visitors, 1 cycle
+    Riverbank Show (953): 2 seats, 2 different visitors, 2 cycles
+    Lantern Parade (954): 0 seats, 0 different visitors, 2 cycles
+  Park-wide seats served: 12
+  Park-wide distinct visitors served: 12
+  Visitors admitted at the gate: 0
+  Seats counted by the shared counter: 12
+  Seats found in the visit histories: 12
+  Both agree: true
+  The concurrent run took 8 ms.
+  Session journal closed with 10 scenes.
