@@ -38,7 +38,7 @@ The run writes four things:
 | `web-demo/data/session.js` | the data the optional dashboard loads |
 | `data/park-backup.txt` | the park written by Part 7, and read back again |
 
-The test run is 384 lines of console output.
+The test run is a little under 400 lines of console output.
 
 ## Where each part of the brief lives
 
