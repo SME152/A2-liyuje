@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theme Park Backbone - session viewer</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 27h24"></path>
+        <path d="M6 27V13l10-7 10 7v14"></path>
+        <path d="M12 27v-7a4 4 0 0 1 8 0v7"></path>
+      </svg>
+    </span>
+    <div class="brand-text">
+      <h1>Theme Park Backbone</h1>
+      <p>PROG2004 Object Oriented Programming &middot; Assessment 2</p>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button class="tab is-active" data-view="timeline" role="tab" aria-selected="true" aria-controls="view-timeline">
+      Session timeline
+    </button>
+    <button class="tab" data-view="lab" role="tab" aria-selected="false" aria-controls="view-lab">
+      Visitor data lab
+    </button>
+  </nav>
+</header>
+
+<main>
+
+  <section id="view-timeline" class="view is-active" role="tabpanel">
+    <div id="empty-state" class="empty" hidden>
+      <h2>No replay data yet</h2>
+      <p>Run the Java program from the project root, then reload this page.</p>
+      <pre>java -cp out AssignmentTwo</pre>
+      <p class="muted">The program writes <code>web-demo/data/session.js</code> as it runs.</p>
+    </div>
+
+    <div id="timeline-body">
+      <div class="kpi-row" id="kpis"></div>
+
+      <div class="stage">
+        <div class="panel park-panel">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow" id="scene-part">Part 1</span>
+              <h2 id="scene-title">Scene</h2>
+            </div>
+            <span class="scene-count" id="scene-count">1 / 1</span>
+          </div>
+          <div id="attractions" class="attractions"></div>
+        </div>
+
+        <aside class="side">
+          <div class="panel player">
+            <div class="player-row">
+              <button id="btn-prev" class="icon-btn" aria-label="Previous scene" title="Previous scene (left arrow)">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <button id="btn-play" class="play-btn" aria-label="Play">
+                <svg class="ic-play" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 5l11 7-11 7z"/></svg>
+                <svg class="ic-pause" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+              </button>
+              <button id="btn-next" class="icon-btn" aria-label="Next scene" title="Next scene (right arrow)">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+              </button>
+              <div class="speed" role="group" aria-label="Playback speed">
+                <button class="speed-btn is-active" data-speed="1">1x</button>
+                <button class="speed-btn" data-speed="2">2x</button>
+                <button class="speed-btn" data-speed="3">3x</button>
+              </div>
+            </div>
+
+            <input id="scrubber" class="scrubber" type="range" min="0" max="0" value="0" step="1" aria-label="Scene position">
+            <div class="chapters" id="chapters"></div>
+          </div>
+
+          <div class="panel feed-panel">
+            <div class="panel-head compact">
+              <h3>What changed</h3>
+              <span class="hint">derived from the recorded state</span>
+            </div>
+            <ul class="feed" id="feed"></ul>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-lab" class="view" role="tabpanel" hidden>
+    <div class="lab-grid">
+
+      <div class="panel">
+        <div class="panel-head compact">
+          <div>
+            <h2>Visitors served</h2>
+            <p class="hint">Same data the console prints in Part 4 and Part 6.</p>
+          </div>
+          <div class="seg" role="group" aria-label="Order">
+            <button class="seg-btn is-active" data-sort="age">By age</button>
+            <button class="seg-btn" data-sort="name">By name, then ticket</button>
+            <button class="seg-btn" data-sort="visits">By visits</button>
+          </div>
+        </div>
+
+        <div class="lab-tools">
+          <input id="visitor-search" class="search" type="search" placeholder="Search a visitor by name or id" aria-label="Search visitors">
+          <label class="check">
+            <input id="distinct-toggle" type="checkbox" checked>
+            <span>Count one row per person</span>
+          </label>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table" id="visitor-table">
+            <thead>
+              <tr>
+                <th scope="col">Visitor</th>
+                <th scope="col">Id</th>
+                <th scope="col" class="num">Age</th>
+                <th scope="col">Ticket</th>
+                <th scope="col" class="num">Visits</th>
+                <th scope="col">Attractions</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="table-note" id="visitor-note"></p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head compact">
+          <div>
+            <h2>Attraction lookup</h2>
+            <p class="hint">Type an identifier, the way Part 6 looks one up.</p>
+          </div>
+        </div>
+
+        <form id="lookup-form" class="lookup-form">
+          <input id="lookup-input" class="search" type="text" inputmode="numeric" placeholder="e.g. 701" aria-label="Attraction identifier">
+          <button class="btn" type="submit">Find</button>
+        </form>
+        <p class="lookup-result" id="lookup-result"></p>
+
+        <div class="attraction-picker" id="attraction-picker"></div>
+
+        <div id="attraction-detail" class="detail"></div>
+      </div>
+
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <span>Console program: <code>AssignmentTwo</code></span>
+  <span id="footer-meta" class="muted"></span>
+</footer>
+
+<script src="data/session.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
