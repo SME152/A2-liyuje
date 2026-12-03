@@ -41,10 +41,9 @@ public class WaitingLine {
             throw new IllegalArgumentException("Cannot add a null visitor to a waiting line");
         }
         line.addLast(visitor);
-        int position = line.size();
         System.out.println("  " + visitor.getName() + " (" + visitor.getId() + ") joined the line at "
-                + ownerLabel + ". Position " + position + " of " + position + ".");
-        return position;
+                + ownerLabel + ". There are now " + line.size() + " visitors waiting.");
+        return line.size();
     }
 
     /**

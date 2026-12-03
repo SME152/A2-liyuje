@@ -43,27 +43,46 @@ public class VisitHistory {
      * as the same person.
      */
     public boolean contains(Visitor visitor) {
-        boolean found = served.contains(visitor);
-        System.out.println("  Visit history of " + ownerLabel + " contains "
-                + (visitor == null ? "null" : visitor.getName() + " (" + visitor.getId() + ")")
-                + ": " + found);
-        return found;
+        return served.contains(visitor);
     }
 
     /** Number of visits, so a repeat visitor counts once per visit. */
     public int size() {
+        return served.size();
+    }
+
+    /** Number of different people in the history, repeat visitors counted once. */
+    public int distinctVisitorCount() {
+        return new HashSet<>(served).size();
+    }
+
+    /**
+     * Reports the number of visits on the console. The reporting methods are
+     * separate from the plain queries above so that printing an attraction's
+     * summary line never writes to the console by accident.
+     */
+    public int reportVisitCount() {
         int total = served.size();
         System.out.println("  Visit history of " + ownerLabel + " holds " + total
                 + (total == 1 ? " visit." : " visits."));
         return total;
     }
 
-    /** Number of different people in the history, repeat visitors counted once. */
-    public int distinctVisitorCount() {
-        Set<Visitor> people = new HashSet<>(served);
+    /** Reports how many different people the history holds. */
+    public int reportDistinctVisitorCount() {
+        int people = distinctVisitorCount();
         System.out.println("  Visit history of " + ownerLabel + " was reached by "
-                + people.size() + " different visitors.");
-        return people.size();
+                + people + " different visitors.");
+        return people;
+    }
+
+    /** Reports whether one visitor already appears, on the console. */
+    public boolean reportContains(Visitor visitor) {
+        boolean found = contains(visitor);
+        System.out.println("  Visit history of " + ownerLabel + " contains "
+                + (visitor == null ? "null" : visitor.getName() + " (" + visitor.getId() + ")")
+                + ": " + found);
+        return found;
     }
 
     /** Prints the history in the order the visitors were served. */

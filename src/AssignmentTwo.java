@@ -86,6 +86,120 @@ public class AssignmentTwo {
             System.out.println("Refused to change an age    -> " + e.getMessage());
         }
         System.out.println("Visitor 201 is untouched: " + aiko);
+
+        // ---------------------------------------------------------------
+        // Part 2 - Modelling the park's attractions
+        // ---------------------------------------------------------------
+        printHeader("Part 2", "Modelling the park's attractions");
+
+        Ride coaster = new Ride("501", "Dragon Coaster", 4);
+        Show dolphinShow = new Show("502", "Dolphin Show", 30, 25);
+        Toilet gateToilets = new Toilet("601", "Main Gate Toilets", true);
+        System.out.println("Built " + coaster);
+        System.out.println("Built " + dolphinShow);
+        System.out.println("Built " + gateToilets);
+
+        Staff rideOperator = new Staff("103", "Maya Chen", 34, Staff.ROLE_OPERATOR);
+        Staff stageOperator = new Staff("104", "Owen Wright", 29, Staff.ROLE_OPERATOR);
+        Staff safetyOfficer = new Staff("105", "Ravi Patel", 41, Staff.ROLE_INSPECTOR);
+
+        // Nothing can run until somebody is put in charge of it.
+        System.out.println();
+        coaster.assignOperator(rideOperator);
+        dolphinShow.assignOperator(stageOperator);
+
+        // The same post can be handed over, or left empty.
+        coaster.assignOperator(stageOperator);
+        coaster.removeOperator();
+        System.out.println("  Dragon Coaster has an operator: " + coaster.hasOperator());
+        coaster.assignOperator(rideOperator);
+
+        // A ride is inspectable, so it closes while a check is under way and
+        // reopens afterwards. Visitors cannot board in between.
+        System.out.println();
+        coaster.beginInspection(safetyOfficer);
+        System.out.println("  Ride open to visitors while the check runs: " + coaster.isOpenForUse());
+        coaster.completeInspection(safetyOfficer, "Wheel bearings replaced, restraints checked");
+        System.out.println("  Ride open again afterwards: " + coaster.isOpenForUse());
+
+        // A toilet is not an attraction, but it honours the same contract, so
+        // the very same staff method looks after it.
+        safetyOfficer.performInspection(gateToilets, "Deep cleaned and restocked");
+        System.out.println("  Status: " + gateToilets.getInspectionStatus());
+
+        // A show is deliberately not inspectable: there is no machinery on the
+        // stage, so the contract does not apply to it.
+        System.out.println("  The Dolphin Show can be inspected: " + (dolphinShow instanceof Inspectable));
+
+        // ---------------------------------------------------------------
+        // Part 3 - The waiting line
+        // ---------------------------------------------------------------
+        printHeader("Part 3", "The waiting line");
+
+        Ride rapids = new Ride("503", "River Rapids", 6);
+        Visitor lineOne = new Visitor("301", "Grace Kim", 26);
+        Visitor lineTwo = new Visitor("302", "Hugo Silva", 38);
+        Visitor lineThree = new Visitor("303", "Iris Chen", 19);
+        Visitor lineFour = new Visitor("304", "Jonah Blake", 44);
+
+        System.out.println("Four visitors join " + rapids.label() + " in this order:");
+        rapids.joinLine(lineOne);
+        rapids.joinLine(lineTwo);
+        rapids.joinLine(lineThree);
+        rapids.joinLine(lineFour);
+        System.out.println();
+        rapids.displayWaitingLine();
+
+        System.out.println();
+        System.out.println("The visitor at the front is served next:");
+        rapids.removeNextVisitor();
+        System.out.println();
+        rapids.displayWaitingLine();
+
+        System.out.println();
+        System.out.println("Emptying the line one visitor at a time:");
+        while (!rapids.isWaitingLineEmpty()) {
+            rapids.removeNextVisitor();
+        }
+
+        // Removing from an empty line is not an error, but it must still say
+        // something useful instead of failing silently.
+        System.out.println();
+        rapids.removeNextVisitor();
+
+        // ---------------------------------------------------------------
+        // Part 4 - The visit history
+        // ---------------------------------------------------------------
+        printHeader("Part 4", "The visit history");
+
+        Show circus = new Show("504", "Starlight Circus", 40, 35);
+        Visitor amara = new Visitor("311", "Amara Osei", 31, Visitor.TICKET_ANNUAL);
+        Visitor bruno = new Visitor("312", "Bruno Costa", 17);
+        Visitor chenWei = new Visitor("313", "Chen Wei", 31);
+        Visitor dara = new Visitor("314", "Dara Novak", 8, Visitor.TICKET_GROUP);
+
+        System.out.println("Recording everybody the circus serves today:");
+        circus.recordVisit(amara);
+        circus.recordVisit(bruno);
+        circus.recordVisit(chenWei);
+        circus.recordVisit(dara);
+        // Amara comes back for the evening show, so she appears a second time.
+        circus.recordVisit(amara);
+
+        System.out.println();
+        circus.reportHasServed(amara);
+        // A different object with the same id still means the same person.
+        Visitor amaraAgain = new Visitor("311", "Amara Osei", 31, Visitor.TICKET_ANNUAL);
+        circus.reportHasServed(amaraAgain);
+        circus.reportVisitCount();
+        circus.reportDistinctVisitorCount();
+
+        System.out.println();
+        circus.displayVisitHistory();
+        System.out.println();
+        circus.displayVisitHistoryByAge();
+        System.out.println();
+        circus.displayVisitHistoryByNameThenTicket();
     }
 
     /**
