@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Compiles every Java source file into out/ and optionally runs the program.
+# Compiles every Java source file into bin/ and optionally runs the program.
 # Usage:
 #   tools/build.sh          compile only
 #   tools/build.sh --run    compile and run
@@ -24,10 +24,10 @@ if [ ${#sources[@]} -eq 0 ]; then
 fi
 
 mkdir -p out
-"$javac_bin" -encoding UTF-8 -d out "${sources[@]}"
-echo "Compiled ${#sources[@]} source files into out/."
+"$javac_bin" -encoding UTF-8 -d bin "${sources[@]}"
+echo "Compiled ${#sources[@]} source files into bin/."
 
 if [ "${1:-}" = "--run" ]; then
     echo "Running AssignmentTwo..."
-    "$java_bin" -cp out AssignmentTwo
+    "$java_bin" -cp bin AssignmentTwo
 fi

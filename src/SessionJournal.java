@@ -26,7 +26,7 @@ import java.util.Set;
  */
 public final class SessionJournal implements Closeable {
 
-    private static final String TEXT_HEADER = "# A2-yli198 session journal v1";
+    private static final String TEXT_HEADER = "# A2-liyuje session journal v1";
     private static final String SEP = "|";
 
     private final Path scriptFile;

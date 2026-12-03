@@ -566,7 +566,7 @@ public class AssignmentTwo {
     private static void writeDamagedBackup(Path file) {
         try (PrintWriter writer = new PrintWriter(
                 Files.newBufferedWriter(file, StandardCharsets.UTF_8))) {
-            writer.println("# A2-yli198 theme park backup v1");
+            writer.println("# A2-liyuje theme park backup v1");
             writer.println("PARK|Salvage Park");
             writer.println("STAFF|131|Noor Haddad|31|Attraction operator");
             writer.println("VISITOR|931|Otto Fischer|44|Day pass");

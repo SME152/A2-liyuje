@@ -1,4 +1,4 @@
-# Compiles every Java source file into out\ and optionally runs the program.
+# Compiles every Java source file into bin\ and optionally runs the program.
 # Usage:
 #   tools\build.ps1          compile only
 #   tools\build.ps1 -Run     compile and run
@@ -28,15 +28,15 @@ try {
     }
 
     New-Item -ItemType Directory -Force -Path "out" | Out-Null
-    & $javac -encoding UTF-8 -d out $sources.FullName
+    & $javac -encoding UTF-8 -d bin $sources.FullName
     if ($LASTEXITCODE -ne 0) {
         throw "Compilation failed."
     }
-    Write-Host "Compiled $($sources.Count) source files into out\."
+    Write-Host "Compiled $($sources.Count) source files into bin\."
 
     if ($Run) {
         Write-Host "Running AssignmentTwo..."
-        & $java -cp out AssignmentTwo
+        & $java -cp bin AssignmentTwo
     }
 }
 finally {

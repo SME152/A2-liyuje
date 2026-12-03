@@ -21,7 +21,7 @@ import java.util.Set;
  *
  * <p>Format:</p>
  * <pre>
- * # A2-yli198 theme park backup v1
+ * # A2-liyuje theme park backup v1
  * PARK|Blue Harbour Park
  * STAFF|109|Kenji Watanabe|44|Attraction operator
  * VISITOR|911|Isaac Newman|23|Day pass
@@ -42,7 +42,7 @@ import java.util.Set;
 public final class ParkStorage {
 
     /** First line of every backup, used to recognise a file that is not ours. */
-    private static final String FILE_HEADER = "# A2-yli198 theme park backup v1";
+    private static final String FILE_HEADER = "# A2-liyuje theme park backup v1";
 
     private static final String SEPARATOR = "|";
 
