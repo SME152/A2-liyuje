@@ -29,6 +29,13 @@ public class AssignmentTwo {
 
     public static void main(String[] args) {
 
+        // The journal written next to the console output is what the optional
+        // dashboard in web-demo replays. It only reads the model, and the run
+        // carries on if the files cannot be written.
+        SessionJournal journal = SessionJournal.start(
+                Paths.get("logs", "session.journal"),
+                Paths.get("web-demo", "data", "session.js"));
+
         // ---------------------------------------------------------------
         // Part 1 - Modelling the park's people
         // ---------------------------------------------------------------
@@ -93,6 +100,9 @@ public class AssignmentTwo {
         }
         System.out.println("Visitor 201 is untouched: " + aiko);
 
+        journal.beginScene(1, "Modelling the park's people");
+        journal.capturePeople(operator, inspector, aiko, ben, chloe, diego, ella, finn);
+
         // ---------------------------------------------------------------
         // Part 2 - Modelling the park's attractions
         // ---------------------------------------------------------------
@@ -137,6 +147,9 @@ public class AssignmentTwo {
         // stage, so the contract does not apply to it.
         System.out.println("  The Dolphin Show can be inspected: " + (dolphinShow instanceof Inspectable));
 
+        journal.beginScene(2, "Modelling the park's attractions");
+        journal.captureAttractions(coaster, dolphinShow);
+
         // ---------------------------------------------------------------
         // Part 3 - The waiting line
         // ---------------------------------------------------------------
@@ -156,6 +169,9 @@ public class AssignmentTwo {
         System.out.println();
         rapids.displayWaitingLine();
 
+        journal.beginScene(3, "The waiting line");
+        journal.captureAttractions(rapids);
+
         System.out.println();
         System.out.println("The visitor at the front is served next:");
         rapids.removeNextVisitor();
@@ -172,6 +188,7 @@ public class AssignmentTwo {
         // something useful instead of failing silently.
         System.out.println();
         rapids.removeNextVisitor();
+
 
         // ---------------------------------------------------------------
         // Part 4 - The visit history
@@ -206,6 +223,9 @@ public class AssignmentTwo {
         circus.displayVisitHistoryByAge();
         System.out.println();
         circus.displayVisitHistoryByNameThenTicket();
+
+        journal.beginScene(4, "The visit history");
+        journal.captureAttractions(circus);
 
         // ---------------------------------------------------------------
         // Part 5 - Operating an attraction
@@ -290,6 +310,9 @@ public class AssignmentTwo {
         twist.displayWaitingLine();
         parade.displayVisitHistory();
 
+        journal.beginScene(5, "Operating an attraction");
+        journal.captureAttractions(twist, parade);
+
         // ---------------------------------------------------------------
         // Part 6 - Managing the park
         // ---------------------------------------------------------------
@@ -354,6 +377,9 @@ public class AssignmentTwo {
         harbour.joinLine(samuel);
 
         System.out.println();
+        journal.beginScene(6, "Queues filling before the first cycles");
+        journal.captureAttractions(thunder, harbour, skyWheel);
+
         thunder.runCycle();
         skyWheel.runCycle();
         harbour.runCycle();
@@ -362,6 +388,9 @@ public class AssignmentTwo {
         park.displayAttractions();
         System.out.println();
         park.displayServedReport();
+
+        journal.beginScene(6, "After one cycle at each attraction");
+        journal.captureAttractions(thunder, harbour, skyWheel);
 
         // ---------------------------------------------------------------
         // Part 7 - Backing up and restoring the park
@@ -436,6 +465,74 @@ public class AssignmentTwo {
         } catch (ParkStorageException e) {
             System.out.println("  Handled a missing file: " + e.getMessage());
         }
+
+        journal.beginScene(7, "Backing up and restoring the park");
+        journal.captureAttractions(cometCoaster, waterShow);
+
+        // ---------------------------------------------------------------
+        // Part 8 - Running the park concurrently
+        // ---------------------------------------------------------------
+        printHeader("Part 8", "Running the park concurrently");
+
+        Park riverside = new Park("Riverside Adventures");
+        Ride canyonRacer = new Ride("951", "Canyon Racer", 3);
+        Ride creekRapids = new Ride("952", "Creek Rapids", 4);
+        Show riverbankShow = new Show("953", "Riverbank Show", 20, 15);
+        Show lanternParade = new Show("954", "Lantern Parade", 10, 12);
+        riverside.register(canyonRacer);
+        riverside.register(creekRapids);
+        riverside.register(riverbankShow);
+        riverside.register(lanternParade);
+
+        Staff crewOne = new Staff("141", "Ade Balogun", 30, Staff.ROLE_OPERATOR);
+        Staff crewTwo = new Staff("142", "Bethan Pryce", 26, Staff.ROLE_OPERATOR);
+        Staff crewThree = new Staff("143", "Carlo Rinaldi", 35, Staff.ROLE_OPERATOR);
+        Staff crewFour = new Staff("144", "Dagny Holm", 42, Staff.ROLE_OPERATOR);
+        canyonRacer.assignOperator(crewOne);
+        creekRapids.assignOperator(crewTwo);
+        riverbankShow.assignOperator(crewThree);
+        lanternParade.assignOperator(crewFour);
+
+        String[] crowdNames = {
+            "Elena Rossi", "Faisal Rahman", "Greta Jansen", "Hyun Park",
+            "Imani Cole", "Jonas Weber", "Kavya Nair", "Liam Doyle",
+            "Mira Haddad", "Nils Andersen", "Oona Kelly", "Pablo Serrano"
+        };
+        Visitor[] crowd = new Visitor[crowdNames.length];
+        for (int i = 0; i < crowd.length; i++) {
+            crowd[i] = new Visitor(String.valueOf(1001 + i), crowdNames[i], 16 + i);
+        }
+
+        // Enough visitors for two full cycles at the first ride, a short line at
+        // the second, two people for one show and nobody at all for the other.
+        for (int i = 0; i < 6; i++) {
+            canyonRacer.joinLine(crowd[i]);
+        }
+        for (int i = 6; i < 10; i++) {
+            creekRapids.joinLine(crowd[i]);
+        }
+        riverbankShow.joinLine(crowd[10]);
+        riverbankShow.joinLine(crowd[11]);
+
+        System.out.println();
+        journal.beginScene(8, "Queues filled for the parallel run");
+        journal.captureAttractions(canyonRacer, creekRapids, riverbankShow, lanternParade);
+
+        long runStarted = System.currentTimeMillis();
+        riverside.runAllConcurrently(2);
+        long runMillis = System.currentTimeMillis() - runStarted;
+
+        System.out.println();
+        riverside.displayServedReport();
+        System.out.println("  Seats counted by the shared counter: " + riverside.getServedCounterTotal());
+        System.out.println("  Seats found in the visit histories: " + riverside.getTotalSeatsServed());
+        System.out.println("  Both agree: "
+                + (riverside.getServedCounterTotal() == riverside.getTotalSeatsServed()));
+        System.out.println("  The concurrent run took " + runMillis + " ms.");
+
+        journal.beginScene(8, "After the parallel run");
+        journal.captureAttractions(canyonRacer, creekRapids, riverbankShow, lanternParade);
+        journal.close();
     }
 
     /**
