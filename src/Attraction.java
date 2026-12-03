@@ -189,6 +189,21 @@ public abstract class Attraction {
         return visitHistory.contains(visitor);
     }
 
+    /** Reports the number of visits on the console. */
+    public void reportVisitCount() {
+        visitHistory.reportVisitCount();
+    }
+
+    /** Reports how many different visitors the attraction has served. */
+    public void reportDistinctVisitorCount() {
+        visitHistory.reportDistinctVisitorCount();
+    }
+
+    /** Reports whether one visitor appears in the history. */
+    public boolean reportHasServed(Visitor visitor) {
+        return visitHistory.reportContains(visitor);
+    }
+
     /** The served visitors in service order, for saving and for display. */
     public List<Visitor> getServedVisitors() {
         return visitHistory.snapshot();
@@ -196,6 +211,14 @@ public abstract class Attraction {
 
     /** Access for subclasses that need to hand a batch of visitors to the history. */
     protected final void recordServedVisitor(Visitor visitor) {
+        visitHistory.record(visitor);
+    }
+
+    /**
+     * Writes one served visitor into the history. A cycle calls this for every
+     * visitor it carries, and a repeat visitor is recorded again on purpose.
+     */
+    public void recordVisit(Visitor visitor) {
         visitHistory.record(visitor);
     }
 
