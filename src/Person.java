@@ -42,16 +42,7 @@ public abstract class Person implements Comparable<Person> {
      * time than in a queue three hours later.
      */
     private static String checkId(String id) {
-        if (id == null || id.trim().isEmpty()) {
-            throw new IllegalArgumentException("Person id is required");
-        }
-        String trimmed = id.trim();
-        for (int i = 0; i < trimmed.length(); i++) {
-            if (!Character.isDigit(trimmed.charAt(i))) {
-                throw new IllegalArgumentException("Person id must be digits only: " + id);
-            }
-        }
-        return trimmed;
+        return Ids.requireNumeric("Person id", id);
     }
 
     public final String getId() {
