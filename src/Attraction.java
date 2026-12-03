@@ -1,0 +1,223 @@
+import java.util.List;
+
+/**
+ * The part of the park that visitors queue for and are served by.
+ *
+ * <p>Everything an attraction of any kind needs lives here once: the identifier,
+ * the name, how many visitors one cycle serves, the waiting line, the visit
+ * history and the operator who is currently running it. {@link Ride} and
+ * {@link Show} add only what makes them different.</p>
+ *
+ * <p>The class is abstract because a plain "attraction" is not a thing the park
+ * can build. It would have no answer to what running a cycle means for it, and
+ * that answer is exactly what the subclasses supply later.</p>
+ *
+ * <p>The identifier is final and set in the constructor, so an attraction's
+ * identity can never drift. Uniqueness is enforced where attractions are
+ * collected, in {@code Park.register}, which refuses an id that is already
+ * taken.</p>
+ */
+public abstract class Attraction {
+
+    private final String id;
+    private final String name;
+    private final int seatsPerCycle;
+    private final WaitingLine waitingLine;
+    private final VisitHistory visitHistory;
+
+    private Staff operator;
+    private int cyclesCompleted;
+
+    /**
+     * @param id            numeric identifier, unique across the park
+     * @param name          the name visitors know the attraction by
+     * @param seatsPerCycle how many visitors one cycle can serve
+     */
+    protected Attraction(String id, String name, int seatsPerCycle) {
+        this.id = checkId(id);
+        this.name = checkName(name);
+        if (seatsPerCycle < 1) {
+            throw new IllegalArgumentException("An attraction must serve at least one visitor per cycle");
+        }
+        this.seatsPerCycle = seatsPerCycle;
+        String label = name + " (" + id + ")";
+        this.waitingLine = new WaitingLine(label);
+        this.visitHistory = new VisitHistory(label);
+    }
+
+    private static String checkId(String id) {
+        return Ids.requireNumeric("Attraction id", id);
+    }
+
+    private static String checkName(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            throw new IllegalArgumentException("Attraction name is required");
+        }
+        return name.trim();
+    }
+
+    public final String getId() {
+        return id;
+    }
+
+    public final String getName() {
+        return name;
+    }
+
+    public final int getSeatsPerCycle() {
+        return seatsPerCycle;
+    }
+
+    public final int getCyclesCompleted() {
+        return cyclesCompleted;
+    }
+
+    /** Used by the subclasses when one of their cycles finishes. */
+    protected final void countCycle() {
+        cyclesCompleted++;
+    }
+
+    /** "Ride" or "Show"; used in log lines and when saving the park. */
+    public abstract String getKind();
+
+    /** Name and id in one string, for log lines. */
+    public final String label() {
+        return name + " (" + id + ")";
+    }
+
+    // -----------------------------------------------------------------
+    // The operator
+    // -----------------------------------------------------------------
+
+    /**
+     * Assigns the staff member who will run this attraction. Assigning somebody
+     * new replaces the previous operator rather than adding a second one.
+     */
+    public void assignOperator(Staff staff) {
+        if (staff == null) {
+            throw new IllegalArgumentException("Cannot assign a null operator");
+        }
+        if (operator != null) {
+            System.out.println("  " + operator.shortLabel() + " hands over " + label() + " to "
+                    + staff.shortLabel() + ".");
+        } else {
+            System.out.println("  " + staff.shortLabel() + " is now operating " + label() + ".");
+        }
+        this.operator = staff;
+    }
+
+    /** Removes the operator, which leaves the attraction unable to run cycles. */
+    public void removeOperator() {
+        if (operator == null) {
+            System.out.println("  " + label() + " has no operator to remove.");
+            return;
+        }
+        System.out.println("  " + operator.shortLabel() + " has been removed from " + label() + ".");
+        this.operator = null;
+    }
+
+    public Staff getOperator() {
+        return operator;
+    }
+
+    public boolean hasOperator() {
+        return operator != null;
+    }
+
+    // -----------------------------------------------------------------
+    // The waiting line
+    // -----------------------------------------------------------------
+
+    /** Adds a visitor to the back of this attraction's line. */
+    public void joinLine(Visitor visitor) {
+        waitingLine.join(visitor);
+    }
+
+    /** Removes and returns the visitor at the front of the line. */
+    public Visitor removeNextVisitor() {
+        return waitingLine.removeNext();
+    }
+
+    /** Prints the line in service order. */
+    public void displayWaitingLine() {
+        waitingLine.display();
+    }
+
+    public int getWaitingLineSize() {
+        return waitingLine.size();
+    }
+
+    public boolean isWaitingLineEmpty() {
+        return waitingLine.isEmpty();
+    }
+
+    /** The waiting visitors in service order, for saving and for display. */
+    public List<Visitor> getWaitingVisitors() {
+        return waitingLine.snapshot();
+    }
+
+    // -----------------------------------------------------------------
+    // The visit history
+    // -----------------------------------------------------------------
+
+    /** Prints the served visitors in the order they were served. */
+    public void displayVisitHistory() {
+        visitHistory.displayAll();
+    }
+
+    /** Prints the served visitors youngest first. */
+    public void displayVisitHistoryByAge() {
+        visitHistory.displayByAge();
+    }
+
+    /** Prints the served visitors ordered by name and then ticket type. */
+    public void displayVisitHistoryByNameThenTicket() {
+        visitHistory.displayByNameThenTicket();
+    }
+
+    /** Number of visits, so a repeat visitor counts once per visit. */
+    public int getVisitCount() {
+        return visitHistory.size();
+    }
+
+    /** Number of different visitors this attraction has served. */
+    public int getDistinctVisitorCount() {
+        return visitHistory.distinctVisitorCount();
+    }
+
+    public boolean hasServed(Visitor visitor) {
+        return visitHistory.contains(visitor);
+    }
+
+    /** The served visitors in service order, for saving and for display. */
+    public List<Visitor> getServedVisitors() {
+        return visitHistory.snapshot();
+    }
+
+    /** Access for subclasses that need to hand a batch of visitors to the history. */
+    protected final void recordServedVisitor(Visitor visitor) {
+        visitHistory.record(visitor);
+    }
+
+    /** Access for subclasses that need to fill a cycle from the line. */
+    protected final List<Visitor> takeNextVisitors(int seats) {
+        return waitingLine.takeUpTo(seats);
+    }
+
+    @Override
+    public String toString() {
+        return getKind() + "[" + label() + ", seats per cycle=" + seatsPerCycle
+                + ", waiting=" + waitingLine.size() + ", served=" + visitHistory.size()
+                + ", cycles=" + cyclesCompleted
+                + ", operator=" + (operator == null ? "none" : operator.shortLabel())
+                + describeExtra() + "]";
+    }
+
+    /**
+     * Lets a subclass add its own details to {@link #toString()}. Rides append
+     * their inspection state; shows have nothing extra to say here.
+     */
+    protected String describeExtra() {
+        return "";
+    }
+}
