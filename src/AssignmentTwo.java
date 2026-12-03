@@ -283,6 +283,79 @@ public class AssignmentTwo {
         System.out.println();
         twist.displayWaitingLine();
         parade.displayVisitHistory();
+
+        // ---------------------------------------------------------------
+        // Part 6 - Managing the park
+        // ---------------------------------------------------------------
+        printHeader("Part 6", "Managing the park");
+
+        Park park = new Park("Southern Cross Fun Park");
+        Ride thunder = new Ride("701", "Thunder Loop", 4);
+        Show harbour = new Show("702", "Harbour Lights", 25, 18);
+        Ride skyWheel = new Ride("703", "Sky Wheel", 6);
+        park.register(thunder);
+        park.register(harbour);
+        park.register(skyWheel);
+
+        // Identifiers must stay unique, so a second attraction claiming 701 is
+        // turned away rather than silently overwriting the first one.
+        try {
+            park.register(new Ride("701", "Thunder Loop Copy", 3));
+        } catch (IllegalArgumentException e) {
+            System.out.println("  Refused the duplicate id -> " + e.getMessage());
+        }
+
+        System.out.println();
+        park.findAttraction("702");
+        park.findAttraction("999");
+
+        Staff thunderOperator = new Staff("109", "Kenji Watanabe", 44, Staff.ROLE_OPERATOR);
+        Staff harbourOperator = new Staff("110", "Lucia Ferrer", 33, Staff.ROLE_OPERATOR);
+        Staff wheelOperator = new Staff("111", "Marco Bassi", 47, Staff.ROLE_OPERATOR);
+        thunder.assignOperator(thunderOperator);
+        harbour.assignOperator(harbourOperator);
+        skyWheel.assignOperator(wheelOperator);
+
+        Visitor rosa = new Visitor("801", "Rosa Delgado", 27);
+        Visitor samuel = new Visitor("802", "Samuel Okoro", 39);
+        Visitor tia = new Visitor("803", "Tia Brennan", 15, Visitor.TICKET_GROUP);
+        Visitor uma = new Visitor("804", "Uma Krishnan", 52);
+        Visitor victor = new Visitor("805", "Victor Hale", 21);
+        Visitor wen = new Visitor("806", "Wen Li", 30);
+
+        System.out.println();
+        park.admit(rosa);
+        park.admit(samuel);
+        park.admit(tia);
+        park.admit(uma);
+        park.admit(victor);
+        park.admit(wen);
+        // Rosa comes back in through the gate holding a second visitor object.
+        // The park already knows her, so the tally does not move.
+        park.admit(new Visitor("801", "Rosa Delgado", 27));
+
+        // Rosa also shows up in two attractions, which must not inflate the
+        // park-wide count of different people.
+        System.out.println();
+        thunder.joinLine(rosa);
+        thunder.joinLine(samuel);
+        thunder.joinLine(tia);
+        thunder.joinLine(uma);
+        skyWheel.joinLine(rosa);
+        skyWheel.joinLine(victor);
+        skyWheel.joinLine(wen);
+        harbour.joinLine(rosa);
+        harbour.joinLine(samuel);
+
+        System.out.println();
+        thunder.runCycle();
+        skyWheel.runCycle();
+        harbour.runCycle();
+
+        System.out.println();
+        park.displayAttractions();
+        System.out.println();
+        park.displayServedReport();
     }
 
     /**
