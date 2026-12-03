@@ -1,3 +1,9 @@
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -356,6 +362,80 @@ public class AssignmentTwo {
         park.displayAttractions();
         System.out.println();
         park.displayServedReport();
+
+        // ---------------------------------------------------------------
+        // Part 7 - Backing up and restoring the park
+        // ---------------------------------------------------------------
+        printHeader("Part 7", "Backing up and restoring the park");
+
+        Park harbourPark = new Park("Blue Harbour Park");
+        Ride cometCoaster = new Ride("901", "Comet Coaster", 2);
+        Show waterShow = new Show("902", "Water and Light Show", 15, 22);
+        harbourPark.register(cometCoaster);
+        harbourPark.register(waterShow);
+
+        Staff cometOperator = new Staff("121", "Iris Novak", 36, Staff.ROLE_OPERATOR);
+        Staff showOperator = new Staff("122", "Pieter Vos", 48, Staff.ROLE_OPERATOR);
+        cometCoaster.assignOperator(cometOperator);
+        waterShow.assignOperator(showOperator);
+
+        Visitor isaac = new Visitor("921", "Isaac Newman", 23);
+        Visitor jade = new Visitor("922", "Jade Whitlock", 34, Visitor.TICKET_ANNUAL);
+        Visitor kai = new Visitor("923", "Kai Lindqvist", 11, Visitor.TICKET_GROUP);
+        Visitor lena = new Visitor("924", "Lena Moreau", 29);
+        Visitor milo = new Visitor("925", "Milo Duarte", 17);
+
+        cometCoaster.joinLine(isaac);
+        cometCoaster.joinLine(jade);
+        cometCoaster.joinLine(kai);
+        waterShow.joinLine(lena);
+        waterShow.joinLine(milo);
+
+        // Two seats per cycle, so Kai is still in the line when the day is
+        // saved: the file has to preserve a line and a history that differ.
+        cometCoaster.runCycle();
+        waterShow.runCycle();
+
+        System.out.println();
+        System.out.println("The park before saving:");
+        harbourPark.displayAttractions();
+        String stateBeforeSaving = stateSignature(harbourPark);
+
+        Path backupFile = Paths.get("data", "park-backup.txt");
+        try {
+            ParkStorage.save(harbourPark, backupFile);
+            Park restored = ParkStorage.restore(backupFile);
+            System.out.println();
+            System.out.println("The park after restoring that file:");
+            restored.displayAttractions();
+            System.out.println();
+            System.out.println("Restored park matches the saved park: "
+                    + stateBeforeSaving.equals(stateSignature(restored)));
+        } catch (ParkStorageException e) {
+            System.out.println("  The park could not be backed up: " + e.getMessage());
+        }
+
+        // A damaged file must not cost the rest of the park's data.
+        System.out.println();
+        System.out.println("A damaged backup file:");
+        Path damagedFile = Paths.get("data", "park-damaged.txt");
+        writeDamagedBackup(damagedFile);
+        try {
+            Park recovered = ParkStorage.restore(damagedFile);
+            System.out.println("  Carried on with " + recovered.getAttractionCount()
+                    + (recovered.getAttractionCount() == 1 ? " attraction" : " attractions")
+                    + " from that file.");
+        } catch (ParkStorageException e) {
+            System.out.println("  Could not restore the damaged file: " + e.getMessage());
+        }
+
+        // A missing file is reported in the same calm way.
+        System.out.println();
+        try {
+            ParkStorage.restore(Paths.get("data", "no-such-backup.txt"));
+        } catch (ParkStorageException e) {
+            System.out.println("  Handled a missing file: " + e.getMessage());
+        }
     }
 
     /**
@@ -374,5 +454,63 @@ public class AssignmentTwo {
         for (int i = 0; i < visitors.size(); i++) {
             System.out.println("  " + (i + 1) + ". " + visitors.get(i));
         }
+    }
+
+    /**
+     * Writes a backup that is deliberately damaged in three different ways, so
+     * the restore can be seen skipping the bad lines and keeping the good ones.
+     */
+    private static void writeDamagedBackup(Path file) {
+        try (PrintWriter writer = new PrintWriter(
+                Files.newBufferedWriter(file, StandardCharsets.UTF_8))) {
+            writer.println("# A2-yli198 theme park backup v1");
+            writer.println("PARK|Salvage Park");
+            writer.println("STAFF|131|Noor Haddad|31|Attraction operator");
+            writer.println("VISITOR|931|Otto Fischer|44|Day pass");
+            writer.println("RIDE|903|Old Mill|3|131");
+            // A seat count that is not a number.
+            writer.println("RIDE|904|Half Built Ride|many|131");
+            // A record type this version of the program does not know.
+            writer.println("ATTRACTION|905|Mystery Machine|2|131");
+            // A queue entry for a visitor who is not in the file.
+            writer.println("QUEUE|903|999");
+            writer.println("QUEUE|903|931");
+            writer.println("CYCLES|903|4");
+            writer.println("HISTORY|903|931");
+        } catch (IOException e) {
+            System.out.println("  Could not write the damaged test file: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Describes the parts of a park that a backup has to preserve: which
+     * attractions exist, who operates them, who is waiting, who has been served
+     * and how many cycles have run. Comparing two of these strings is how the
+     * restore is checked in Part 7.
+     */
+    private static String stateSignature(Park park) {
+        StringBuilder signature = new StringBuilder();
+        for (Attraction attraction : park.getAttractions()) {
+            signature.append(attraction.getId()).append('/')
+                    .append(attraction.getKind()).append('/')
+                    .append(attraction.getOperator() == null ? "none"
+                            : attraction.getOperator().getId()).append('/')
+                    .append(visitorIds(attraction.getWaitingVisitors())).append('/')
+                    .append(visitorIds(attraction.getServedVisitors())).append('/')
+                    .append(attraction.getCyclesCompleted()).append('\n');
+        }
+        return signature.toString();
+    }
+
+    /** Joins visitor ids with commas, in the order the list holds them. */
+    private static String visitorIds(List<Visitor> visitors) {
+        StringBuilder ids = new StringBuilder();
+        for (Visitor visitor : visitors) {
+            if (ids.length() > 0) {
+                ids.append(',');
+            }
+            ids.append(visitor.getId());
+        }
+        return ids.toString();
     }
 }
