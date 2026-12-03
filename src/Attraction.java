@@ -31,6 +31,9 @@ public abstract class Attraction {
     /** Set when a cycle is refused, so the reason can be shown afterwards. */
     private String lastRefusalReason;
 
+    /** The park's shared tally, attached when this attraction is registered. */
+    private ServedCounter servedCounter;
+
     /**
      * @param id            numeric identifier, unique across the park
      * @param name          the name visitors know the attraction by
@@ -94,6 +97,15 @@ public abstract class Attraction {
         this.cyclesCompleted = cycles;
     }
 
+    /**
+     * Hands the attraction the park's shared tally, so every seat it serves is
+     * counted once for the whole park. Called when the attraction is registered
+     * and left null for an attraction that belongs to no park.
+     */
+    void attachCounter(ServedCounter counter) {
+        this.servedCounter = counter;
+    }
+
     /** "Ride" or "Show"; used in log lines and when saving the park. */
     public abstract String getKind();
 
@@ -128,6 +140,9 @@ public abstract class Attraction {
         lastRefusalReason = null;
         List<Visitor> batch = takeNextVisitors(seatsPerCycle);
         countCycle();
+        if (servedCounter != null) {
+            servedCounter.add(batch.size());
+        }
         System.out.println("  " + label() + " starts cycle " + cyclesCompleted + " with "
                 + batch.size() + (batch.size() == 1 ? " visitor" : " visitors") + " from the line.");
         for (Visitor visitor : batch) {

@@ -4,6 +4,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 /**
  * The whole park: every attraction in it, plus everybody who came through the
@@ -30,6 +35,9 @@ public class Park {
 
     /** Everybody admitted through the gate, one entry per person. */
     private final Set<Visitor> admittedVisitors = new HashSet<>();
+
+    /** One shared tally that every attraction in this park adds its seats to. */
+    private final ServedCounter servedCounter = new ServedCounter();
 
     public Park(String name) {
         if (name == null || name.trim().isEmpty()) {
@@ -58,6 +66,9 @@ public class Park {
                     + " is already used by " + existing.getName());
         }
         attractions.put(attraction.getId(), attraction);
+        // From now on every seat this attraction serves is counted once in the
+        // park-wide tally, which is safe to update from several threads.
+        attraction.attachCounter(servedCounter);
         System.out.println("  Registered " + attraction.getKind().toLowerCase() + " "
                 + attraction.label() + " with " + attraction.getSeatsPerCycle()
                 + (attraction.getSeatsPerCycle() == 1 ? " seat" : " seats") + " per cycle.");
@@ -175,6 +186,63 @@ public class Park {
         System.out.println("  Park-wide seats served: " + getTotalSeatsServed());
         System.out.println("  Park-wide distinct visitors served: " + getDistinctServedVisitorCount());
         System.out.println("  Visitors admitted at the gate: " + getAdmittedVisitorCount());
+    }
+
+    /** Total seats served, as counted by the shared tally while attractions run. */
+    public int getServedCounterTotal() {
+        return servedCounter.total();
+    }
+
+    /**
+     * Runs every attraction at the same time instead of one after another.
+     *
+     * <p>A fixed thread pool is handed one {@link CycleRunner} task per
+     * attraction. {@code invokeAll} starts them, waits until every one of them
+     * has finished, and returns their results in the same order, so the park does
+     * not have to start threads by hand or count finished ones itself. Each task
+     * owns one attraction, and the only shared variable they touch is the
+     * {@link ServedCounter}, which is thread safe.</p>
+     *
+     * @param cyclesPerAttraction how many cycles each attraction should run
+     * @return seats served by the whole park during this run
+     */
+    public int runAllConcurrently(int cyclesPerAttraction) {
+        if (cyclesPerAttraction < 1) {
+            throw new IllegalArgumentException("An attraction needs at least one cycle to run");
+        }
+        List<Attraction> running = getAttractions();
+        if (running.isEmpty()) {
+            System.out.println("  There are no attractions to run.");
+            return 0;
+        }
+        System.out.println("  " + running.size() + " attractions start running in parallel, "
+                + cyclesPerAttraction + (cyclesPerAttraction == 1 ? " cycle" : " cycles") + " each.");
+
+        List<Callable<Integer>> tasks = new ArrayList<>();
+        for (Attraction attraction : running) {
+            tasks.add(new CycleRunner(attraction, cyclesPerAttraction));
+        }
+
+        ExecutorService pool = Executors.newFixedThreadPool(running.size());
+        int served = 0;
+        try {
+            List<Future<Integer>> results = pool.invokeAll(tasks);
+            for (Future<Integer> result : results) {
+                served += result.get();
+            }
+        } catch (InterruptedException e) {
+            // Somebody asked the program to stop: note it and let the caller see
+            // the partial total rather than pretending everything finished.
+            Thread.currentThread().interrupt();
+            System.out.println("  The concurrent run was interrupted before every attraction finished.");
+        } catch (ExecutionException e) {
+            System.out.println("  An attraction failed while it was running: " + e.getCause());
+        } finally {
+            pool.shutdown();
+        }
+
+        System.out.println("  Every attraction has finished. Seats served during this run: " + served);
+        return served;
     }
 
     @Override
