@@ -1,6 +1,3 @@
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
 
 /**
  * A person employed by the park.
@@ -22,9 +19,6 @@ public class Staff extends Person {
     public static final String ROLE_MAINTENANCE = "Maintenance";
 
     private String role;
-
-    /** Every inspection this member has carried out during the day. */
-    private final List<InspectionRecord> inspectionsPerformed = new ArrayList<>();
 
     /** Defaults to an attraction operator, the park's most common role. */
     public Staff(String id, String name, int age) {
@@ -68,14 +62,7 @@ public class Staff extends Person {
         System.out.println(shortLabel() + " starts an inspection of the "
                 + item.getInspectableName() + " (" + item.getInspectableId() + ").");
         item.beginInspection(this);
-        InspectionRecord record = item.completeInspection(this, outcome);
-        inspectionsPerformed.add(record);
-        return record;
-    }
-
-    /** The inspections this member has carried out, newest last. */
-    public List<InspectionRecord> getInspectionsPerformed() {
-        return Collections.unmodifiableList(new ArrayList<>(inspectionsPerformed));
+        return item.completeInspection(this, outcome);
     }
 
     @Override

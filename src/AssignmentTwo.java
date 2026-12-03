@@ -115,9 +115,9 @@ public class AssignmentTwo {
         System.out.println("Built " + dolphinShow);
         System.out.println("Built " + gateToilets);
 
-        Staff rideOperator = new Staff("103", "Maya Chen", 34, Staff.ROLE_OPERATOR);
+        Staff rideOperator = new Staff("103", "Nadia Farouk", 34, Staff.ROLE_OPERATOR);
         Staff stageOperator = new Staff("104", "Owen Wright", 29, Staff.ROLE_OPERATOR);
-        Staff safetyOfficer = new Staff("105", "Ravi Patel", 41, Staff.ROLE_INSPECTOR);
+        Staff safetyOfficer = new Staff("105", "Priya Raman", 41, Staff.ROLE_INSPECTOR);
 
         // Nothing can run until somebody is put in charge of it.
         System.out.println();
@@ -142,6 +142,12 @@ public class AssignmentTwo {
         // the very same staff method looks after it.
         safetyOfficer.performInspection(gateToilets, "Deep cleaned and restocked");
         System.out.println("  Status: " + gateToilets.getInspectionStatus());
+
+        // Both items keep their own record of every check, so the state of an
+        // attraction can be audited without asking the person who checked it.
+        System.out.println("  Inspection records: ride "
+                + coaster.getInspectionRegister().getInspectionCount()
+                + ", toilet " + gateToilets.getInspectionRegister().getInspectionCount() + ".");
 
         // A show is deliberately not inspectable: there is no machinery on the
         // stage, so the contract does not apply to it.
@@ -188,7 +194,6 @@ public class AssignmentTwo {
         // something useful instead of failing silently.
         System.out.println();
         rapids.removeNextVisitor();
-
 
         // ---------------------------------------------------------------
         // Part 4 - The visit history
@@ -337,6 +342,7 @@ public class AssignmentTwo {
         System.out.println();
         park.findAttraction("702");
         park.findAttraction("999");
+        System.out.println("  The park knows attraction 703: " + park.hasAttraction("703"));
 
         Staff thunderOperator = new Staff("109", "Kenji Watanabe", 44, Staff.ROLE_OPERATOR);
         Staff harbourOperator = new Staff("110", "Lucia Ferrer", 33, Staff.ROLE_OPERATOR);
