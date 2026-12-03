@@ -200,6 +200,89 @@ public class AssignmentTwo {
         circus.displayVisitHistoryByAge();
         System.out.println();
         circus.displayVisitHistoryByNameThenTicket();
+
+        // ---------------------------------------------------------------
+        // Part 5 - Operating an attraction
+        // ---------------------------------------------------------------
+        printHeader("Part 5", "Operating an attraction");
+
+        Ride twist = new Ride("505", "Comet Twist", 3);
+        Show parade = new Show("506", "Sunset Parade", 12, 20);
+        Staff twistOperator = new Staff("106", "Nina Petrov", 37, Staff.ROLE_OPERATOR);
+        Staff paradeOperator = new Staff("107", "Tomas Reyes", 45, Staff.ROLE_OPERATOR);
+        twist.assignOperator(twistOperator);
+        parade.assignOperator(paradeOperator);
+
+        Visitor rideOne = new Visitor("321", "Leo Marsh", 24);
+        Visitor rideTwo = new Visitor("322", "Mina Sato", 28);
+        Visitor rideThree = new Visitor("323", "Noah Berger", 12, Visitor.TICKET_GROUP);
+        Visitor rideFour = new Visitor("324", "Olivia Grant", 33);
+        Visitor rideFive = new Visitor("325", "Pavel Horak", 51);
+        Visitor rideSix = new Visitor("326", "Quinn Doyle", 19);
+
+        System.out.println();
+        System.out.println("Before any cycle: waiting=" + twist.getWaitingLineSize()
+                + ", served=" + twist.getVisitCount() + ", cycles=" + twist.getCyclesCompleted());
+
+        // A ride with nothing to do refuses politely instead of pretending.
+        System.out.println();
+        System.out.println("A ride whose line is empty:");
+        twist.runCycle();
+
+        System.out.println();
+        System.out.println("Five visitors join Comet Twist, then it runs two cycles:");
+        twist.joinLine(rideOne);
+        twist.joinLine(rideTwo);
+        twist.joinLine(rideThree);
+        twist.joinLine(rideFour);
+        twist.joinLine(rideFive);
+        twist.runCycle();
+        twist.runCycle();
+
+        System.out.println();
+        System.out.println("The same ride, now with an empty line again:");
+        twist.runCycle();
+
+        // No operator means no cycle, even with people waiting.
+        System.out.println();
+        System.out.println("With the operator taken away:");
+        twist.removeOperator();
+        twist.joinLine(rideSix);
+        twist.runCycle();
+
+        // And a ride under inspection is closed, so the queue has to keep
+        // waiting even though an operator is back on duty.
+        System.out.println();
+        System.out.println("With the ride closed for an inspection:");
+        twist.assignOperator(twistOperator);
+        Staff rideInspector = new Staff("108", "Sofia Almeida", 39, Staff.ROLE_INSPECTOR);
+        twist.beginInspection(rideInspector);
+        twist.runCycle();
+        twist.completeInspection(rideInspector, "Track bolts torqued, harnesses re-tested");
+        System.out.println();
+        System.out.println("After the inspection:");
+        twist.runCycle();
+
+        // A show is the opposite rule: it performs to an empty house and the
+        // empty performance is still a cycle.
+        System.out.println();
+        System.out.println("A show with nobody waiting still performs:");
+        parade.runCycle();
+        System.out.println();
+        System.out.println("Then four visitors arrive for the next performance:");
+        parade.joinLine(rideOne);
+        parade.joinLine(rideTwo);
+        parade.joinLine(rideThree);
+        parade.joinLine(rideFour);
+        parade.runCycle();
+
+        System.out.println();
+        System.out.println("After all of that:");
+        System.out.println("  Comet Twist: " + twist);
+        System.out.println("  Sunset Parade: " + parade);
+        System.out.println();
+        twist.displayWaitingLine();
+        parade.displayVisitHistory();
     }
 
     /**
