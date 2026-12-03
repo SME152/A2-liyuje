@@ -1,161 +1,299 @@
-# A2-yli198 - Theme Park Attraction and Visitor Management Backbone
+# A2-liyuje - Theme park attraction and visitor management backbone
 
-PROG2004 Object Oriented Programming, Assessment 2 (2026)
+**Unit:** PROG2004 Object Oriented Programming
+**Assessment:** Assessment 2 - Portfolio/programming (60%)
+**Student:** Li Yuje
+**Language:** Java (plain `src` folder, no external libraries)
+**Java version:** compiles with Java 8 or newer (developed and tested with JDK 21)
+**Repository:** <https://github.com/SME152/A2-liyuje>
 
-The program models one day at a theme park: the staff who run it, the visitors who
-queue for it, the rides and shows that serve them in cycles, the record of who has
-been served, a save/restore layer, and a concurrent mode that runs several
-attractions at the same time.
+---
 
-There is no menu and no GUI in the Java program. Every method that changes something
-prints a line, so running it produces a transcript of the day that can be read from
-top to bottom.
+## 1. What this program is
 
-![Session timeline](docs/images/session-timeline.png)
+This project is the object model ("the backbone") of a theme park: the staff who run
+its attractions, the visitors who queue for them, the rides and shows that serve
+visitors in cycles, the record of who has been served, a save/restore layer, and a
+concurrent mode that runs several attractions at the same time.
 
-## Running it
+As the brief requires, it is **not** a finished application:
 
-Requires a JDK (8 or newer; built and tested on JDK 21). From the project root:
+* there is no user interface, no menu and no input,
+* the park models a single day of operation,
+* a `main` method (`AssignmentTwo`) plays the part of the users: it creates objects,
+  exercises their behaviour and prints the result of every operation.
+
+Because there is no screen, the console is the only window into the system, so every
+method that changes something prints a line. Running the program produces a transcript
+of the day that can be read from top to bottom (a full copy is in
+[`docs/demo-output.txt`](docs/demo-output.txt)).
+
+The eight parts of the brief are demonstrated one after another inside `main`, each in
+its own block with a banner comment, and each block builds the objects it needs rather
+than borrowing the previous block's variables.
+
+## 2. How to compile and run
+
+From the `A2-liyuje` folder (a terminal with a JDK on the `PATH`):
 
 ```bash
-javac -d out src/*.java
-java -cp out AssignmentTwo
+javac -d bin src/*.java
+java -cp bin AssignmentTwo
 ```
 
-The same two commands work on Windows. For convenience `tools/build.bat` compiles
-(and `tools/build.bat -Run` compiles then runs), `tools/build.sh` does the same on
-macOS or Linux, and `tools/package.bat` builds the submission zip. The PowerShell
-scripts behind the batch files are `tools/build.ps1` and `tools/package.ps1`; the
-batch wrappers exist because a restricted execution policy refuses to run an
-unsigned `.ps1` directly.
+On Windows the two batch files do the same:
 
-The run writes four things:
+```
+tools\build.bat          compile only
+tools\build.bat -Run     compile and run
+tools\package.bat        compile and build A2-liyuje.zip
+```
+
+Without a JDK on the `PATH`, any IDE works the same way:
+
+* **Eclipse** - *File > Open Projects from File System*, choose this folder, run `AssignmentTwo`.
+* **IntelliJ IDEA** - *File > Open*, mark `src` as the sources root, run `AssignmentTwo`.
+* **VS Code** - open this folder with the *Extension Pack for Java* and run `AssignmentTwo`.
+* **NetBeans** - *File > New Project > Java with Existing Sources*, set `src` as the source folder.
+
+The classes are in the default package, exactly as the brief asks ("In the `src`
+directory, create a class called `AssignmentTwo` containing the `main` method").
+
+A run writes four things:
 
 | Output | What it is |
 | --- | --- |
-| Console | the transcript, including the eight parts of the brief |
+| Console | the transcript of the day, including the eight parts |
 | `logs/session.journal` | the same day as pipe separated records |
-| `web-demo/data/session.js` | the data the optional dashboard loads |
-| `data/park-backup.txt` | the park written by Part 7, and read back again |
+| `web-demo/data/session.js` | the data the optional dashboard loads (Part 2 below) |
+| `data/park-backup.txt` | the park written by Part 7, then read back again |
 
-The test run is a little under 400 lines of console output.
+## 3. The classes and why they exist
 
-## Where each part of the brief lives
-
-The eight parts are demonstrated one after another inside `AssignmentTwo.main`,
-each in its own block with a banner comment.
-
-| Part | Classes introduced | What `main` demonstrates |
+| Class | Responsibility | Brief part |
 | --- | --- | --- |
-| 1 - People | `Person`, `Staff`, `Visitor` | staff and visitors printed in full, visitors sorted by age, a rejected bad id and a rejected age, two objects for the same visitor seen as one person |
-| 2 - Attractions | `Attraction`, `Ride`, `Show`, `Toilet`, `Inspectable`, `InspectionRecord`, `InspectionRegister` | a ride, a show and a toilet; operator assigned, handed over and removed; a ride and a toilet inspected, closed during the check and open again afterwards; a show proving it is not inspectable |
-| 3 - Waiting line | `WaitingLine` | four visitors join in order, the line is printed, the front visitor is served, the line is printed again, then emptied and asked for one more visitor |
-| 4 - Visit history | `VisitHistory`, `VisitorNameTicketComparator` | five visits recorded (one repeat), the history searched and counted, then printed in service order, by age and by name and ticket type |
-| 5 - Operating | `Attraction.runCycle`, `Ride`/`Show` refusal rules | a ride refusing with an empty line, two cycles serving 5 visitors, refusing with no operator, refusing while closed for a check, and a show performing to an empty house |
-| 6 - Managing the park | `Park` | three attractions registered and one duplicate id refused, lookup by id (found and not found), seats per attraction, park-wide seats and distinct visitors |
-| 7 - Backing up | `ParkStorage`, `ParkStorageException` | the park saved, restored into a fresh park and compared field by field, then a deliberately damaged file that loses only its three bad lines, and a missing file |
-| 8 - Running concurrently | `ServedCounter`, `CycleRunner`, `Park.runAllConcurrently` | four attractions running two cycles each on a thread pool, then the shared counter compared with the sum of the visit histories |
+| `Person` | Abstract shared identity: numeric id, name, age, validation, equality by id, ordering by age. | 1 |
+| `Staff` | A person with a role; carries out inspections on anything `Inspectable`. | 1, 2 |
+| `Visitor` | A person with a ticket type; the person who queues. | 1, 3 |
+| `Ids` | One place for the "digits only" rule shared by people and attractions. | 1, 2 |
+| `Attraction` | Abstract shared attraction state: id, name, seats per cycle, waiting line, visit history, operator, cycles, and the `final runCycle`. | 2, 5 |
+| `Ride` | An attraction that can be inspected; refuses a cycle with nobody waiting or while closed. | 2, 5 |
+| `Show` | An attraction that is not inspectable; performs to an empty house and still counts a cycle. | 2, 5 |
+| `Toilet` | A facility that is **not** an attraction but is inspectable. | 2 |
+| `Inspectable` | The inspection contract shared by unrelated types. | 2 |
+| `InspectionRecord` | One immutable record of a completed check. | 2 |
+| `InspectionRegister` | Inspection state and history, composed into `Ride` and `Toilet`. | 2 |
+| `WaitingLine` | The first in, first out queue for one attraction. | 3 |
+| `VisitHistory` | Who an attraction served, in service order, plus two display orders. | 4 |
+| `VisitorNameTicketComparator` | The second ordering: name, then ticket type; independent of age. | 4 |
+| `Park` | Attractions by id, admitted visitors, the park-wide tally, the concurrent run. | 6, 8 |
+| `ParkStorage` | Save to a text file and restore from it, tolerating damaged lines. | 7 |
+| `ParkStorageException` | The checked failure the caller has to deal with. | 7 |
+| `ServedCounter` | The one thread safe total every attraction adds to. | 8 |
+| `CycleRunner` | The task that runs one attraction's cycles on a worker thread. | 8 |
+| `SessionJournal` | Writes the run as data for the optional dashboard; reads the model only. | extra |
+| `AssignmentTwo` | The `main` method: the scripted demonstration of Parts 1-8. | all |
 
-## Design decisions
+## 4. Design decisions and the reasoning behind them
 
-**People share one parent.** `Person` holds the id, name and age, validates them, and
-implements `equals`/`hashCode` on the id and `Comparable` on age. `Staff` and
-`Visitor` add only their own detail (role, ticket type). Two visitor objects with the
-same id are one person, which is what lets the visit history and the park's visitor
-set agree with each other without extra code.
+### Part 1 - the park's people
 
-**The attraction family is a template.** `Attraction` is abstract and owns the queue,
-the history, the operator and the cycle count. `runCycle` is `final` and implements
-the shared half once: check the rule, take a batch, record it, count the cycle. The
-subclasses implement exactly one thing, `refusalReason()`, which is where a ride
-("nobody waiting", "closed for inspection", "no operator") and a show ("no operator"
-only) genuinely differ.
+* **Shared details belong in one place.** Id, name and age are common to staff and
+  visitors, so they live in `Person`; the role and the ticket type are not, so they are
+  pushed down into `Staff` and `Visitor`.
+* **Controlled access = encapsulation.** Every field is private, the two mutable ones
+  are only reachable through setters that validate (a name needs a letter and 40
+  characters at most, an age is between 0 and 120), and the id is final and checked once
+  in the constructor. The demonstration prints a rejected id and a rejected age while the
+  object stays untouched.
+* **Readable printing** comes from `toString()`, which builds on a `describe()` method the
+  subclasses extend, so `Visitor` adds its ticket and `Staff` its role without either
+  class repeating the shared part.
+* **A second constructor is worthwhile once**: `Visitor(id, name, age)` defaults the
+  ticket to a day pass, because that is what almost everybody buys. Adding one for every
+  field would just be noise.
+* **What makes two visitors the same person is the id**, and nothing else. `equals` and
+  `hashCode` are `final` on `Person`, so a subclass cannot break the pair, and a `Set` or
+  `List.contains` recognises the same person even when it is holding a different object.
+* **Ordering by age is a property of any person**, so `Comparable` is implemented in
+  `Person` (age, then name, then id as tie-breakers) and inherited by `Visitor`.
 
-**Inspection is an interface, not a parent.** A toilet is not an attraction, so
-putting inspection on the attraction tree would have been wrong. `Inspectable` is a
-small contract - start, record the outcome, report status - that `Ride` and `Toilet`
-both implement, and `Staff.performInspection(Inspectable, String)` works on either.
-The shared state behind it lives in `InspectionRegister`, so the two unrelated classes
-do not duplicate the "closed while being checked" logic.
+### Part 2 - attractions and inspection
 
-**Collections are chosen for the job, not by habit.**
+* **The shared attraction state lives in `Attraction`**, written once: identifier, name,
+  seats per cycle, the waiting line, the visit history, the operator and the cycle count.
+* **A "generic attraction" cannot exist** because `Attraction` is abstract and demands
+  `getKind()` and `refusalReason()`, so every kind has to say what running a cycle means
+  for it.
+* **The identifier is a numeric `String`, final, validated once.** Uniqueness is not a
+  property of one object, so it is enforced where the objects meet: `Park.register`
+  refuses an id that is already taken.
+* **Inspection is an interface, not a parent class.** A toilet is not an attraction, so
+  making it extend `Attraction` would have made the model false. `Inspectable` is a small
+  contract (close while checking, record the outcome, report the status) that `Ride` and
+  `Toilet` both implement, so `staff.performInspection(item, outcome)` accepts either.
+* **The contract stops at inspection.** Queues, seats and cycles are not in it, because a
+  toilet would have no answer for them - exactly the warning the brief gives.
+* **The inspection state is composed, not copied.** `Ride` and `Toilet` have no common
+  ancestor, but both need "closed while checked" and "what did the last check say", so
+  each owns an `InspectionRegister`. That is the clearest use of composition over
+  inheritance in the project.
+* **The operator link is a `Staff` reference** with `assignOperator` (which replaces, and
+  says so) and `removeOperator`; `null` means nobody is on duty, which is a refusal rather
+  than an error.
 
-| Need | Collection used | Why | Rejected |
+### Part 3 - the waiting line
+
+* **`ArrayDeque` is the right structure**: visitors are served in arrival order with no
+  cap, so add-to-tail and take-from-head must both be cheap, and `ArrayDeque` does both in
+  constant time.
+* **The alternatives are wrong for stated reasons**: an `ArrayList` shifts every remaining
+  element when the head is removed, a `LinkedList` allocates a node per visitor and is
+  slower in practice, and any sorted collection would serve people by age or name, which
+  is not the rule.
+* **The line prints itself**: joining reports the visitor, the attraction and the new
+  length; serving reports who was taken; removing from an empty line says nobody is
+  waiting instead of failing silently.
+
+### Part 4 - the visit history
+
+* **`ArrayList` fits the access pattern**: the history grows all day with no known size,
+  is appended at the end and is walked from index 0 to display. It must **allow
+  duplicates**, because riding three times is three visits, so a `Set` would be wrong.
+* **Displaying a second order never touches the stored order**: a copy is sorted and
+  printed, so the history underneath stays in service order.
+* **The second order is fully independent of age**, as the brief asks: a separate
+  `Comparator` orders by name, then ticket type, then id. Natural ordering by age stays
+  where it belongs, in `Person`.
+
+### Part 5 - operating an attraction
+
+* **The difference between a ride and a show is only the precondition**, so `runCycle` is
+  `final` and shared: ask `refusalReason()`, take a batch from the front of the line,
+  record each visitor, count the cycle.
+* **Each kind supplies its rule and nothing else**: `Ride` refuses with no operator, an
+  empty line, or while closed for inspection; `Show` refuses only with no operator,
+  because a performance goes ahead in front of an empty house and that empty performance
+  still counts as a cycle.
+* **The shared method records what it serves**, so no subclass can quietly skip the visit
+  history.
+* **The demonstration covers both outcomes**: two successful cycles, an empty line, a
+  missing operator, a closed ride, and a show with nobody in front of it.
+
+### Part 6 - managing the park
+
+* **`LinkedHashMap` keyed by id** gives a one-step lookup instead of walking a list, and
+  keeps registration order so the printed report is stable. `HashMap` would lose that
+  order and an `ArrayList` would need a linear search.
+* **`HashSet` unites visitors without duplicates**, using the id based `equals`, so a
+  visitor attending two attractions is still one person in the park-wide total.
+* **Two different counts are reported on purpose**: seats served (a repeat visitor counts
+  again) and different visitors (they do not), because management asks both questions.
+
+### Part 7 - backing up and restoring
+
+* **One text file, one record per line, fields separated by `|`**, with the record type in
+  the first field: `PARK`, `STAFF`, `VISITOR`, `RIDE`, `SHOW`, `QUEUE`, `HISTORY`,
+  `CYCLES`. It can be read in a text editor when a restore goes wrong, which matters more
+  than compactness at this size. One file rather than one per attraction keeps the "one
+  bad line" behaviour easy to show and reason about.
+* **Restoring is two passes** over the same lines: objects first, then the records that
+  point at them, because a queue entry cannot be attached before its visitor exists.
+  Operators are attached last, so a file whose staff lines appear after its attractions
+  still loads.
+* **Damage is contained**: a line that cannot be read is reported with its number and
+  skipped; the rest of the park still loads. The demonstration damages a file three
+  different ways and recovers the other five records.
+* **Checked failures force a decision**: `ParkStorageException` is checked, so `main` must
+  say what happens when the file is missing, unreadable or not a backup.
+* **Resources always close** because the reader and the writer are both in
+  `try`-with-resources.
+* **A quiet write failure is caught**: `PrintWriter` swallows `IOException`, so
+  `checkError()` is tested before the backup is reported as written.
+
+### Part 8 - running the park
+
+* **Each attraction is one task on a fixed thread pool.** Tasks are partitioned by
+  attraction, so no two threads touch the same queue or history, and no locking of the
+  model is needed.
+* **`invokeAll` starts them and returns only when all have finished**, so the final total
+  is reported after the last cycle instead of whenever the main thread happens to look.
+* **The one shared value is atomic.** `count++` on an `int` is read-add-write, so two
+  threads can read the same value and one increase is lost; `ServedCounter` wraps an
+  `AtomicInteger`, whose `addAndGet` is indivisible.
+* **The result is checked, not assumed**: the demonstration compares the counter with the
+  sum of the visit histories and prints that they agree (12 and 12).
+
+## 5. Collections at a glance
+
+| Need | Collection | Why | Rejected |
 | --- | --- | --- | --- |
-| Waiting line | `ArrayDeque` | first in first out; add to tail and take from head are constant time, no shifting, no node per visitor | `ArrayList` (removing the head shifts everything), `LinkedList` (slower and allocates per element), any sorted set (the fair order is arrival order) |
-| Visit history | `ArrayList` | grows all day, appended at the end, walked from index 0 to display; the same visitor may appear several times | `Set` (would lose repeat visits), `LinkedList` (no benefit for append and index walks) |
-| Attraction lookup | `LinkedHashMap` | one step lookup by id instead of scanning a list, and registration order is kept for the printed report | `HashMap` (order would wander), `ArrayList` (linear search) |
-| Distinct visitors | `HashSet` | uniqueness by `equals`/`hashCode`, which is the visitor id, so a repeat customer is one person | `ArrayList` + manual scanning |
+| Waiting line | `ArrayDeque` | first in first out, constant time at both ends | `ArrayList` (shifts on removal), `LinkedList` (slower, allocates per element), sorted set (wrong rule) |
+| Visit history | `ArrayList` | appends, index walks, duplicates allowed | `Set` (loses repeat visits), `LinkedList` (no benefit here) |
+| Attraction lookup | `LinkedHashMap` | one-step lookup plus registration order | `HashMap` (order wanders), `ArrayList` (linear search) |
+| Distinct visitors | `HashSet` | uniqueness through `equals`/`hashCode` | `ArrayList` with manual scanning |
+| Two orderings | `Comparable` + `Comparator` | one natural order, one separate view | a single comparator trying to do both |
+| Shared total | `AtomicInteger` | indivisible increment from several threads | plain `int` (loses updates), `synchronized` (heavier than needed for one value) |
 
-**Ordering is expressed twice, on purpose.** Natural ordering by age lives in
-`Person` and is inherited by `Visitor`; the second order, name then ticket type, is
-a separate `Comparator` because it is a different view of the same objects and must
-not change the stored order.
+## 6. The four pillars in this code
 
-**Storage tolerates damage.** The backup is one record per line with a type in the
-first field. Restoring reads the lines once into memory, builds staff, visitors and
-attractions in a first pass and fills queues, histories, cycle counts and operators in
-a second, because those records point at objects that must already exist. A line that
-cannot be understood is reported and skipped, so one bad line does not cost the rest of
-the park. `try`-with-resources closes the reader and writer on every path, and
-`PrintWriter.checkError()` catches a write that failed quietly.
+| Pillar | Where it is applied | Why |
+| --- | --- | --- |
+| **Abstraction** | `Attraction` is abstract with the abstract `getKind()` and `refusalReason()`; `Inspectable` is an interface. | Callers work with "an attraction" or "something inspectable" and never need the concrete kind; an attraction with no cycle rule cannot exist. |
+| **Encapsulation** | Private fields, validated setters, final ids, `getWaitingVisitors()` and `getServedVisitors()` returning copies, `InspectionRegister` handing out an unmodifiable list. | Objects cannot be put into an invalid state, and the park's data cannot be edited from outside. |
+| **Inheritance** | `Person` -> `Staff`/`Visitor`; `Attraction` -> `Ride`/`Show`. | Shared state, validation and printing are written once; the subclasses add only what differs. |
+| **Polymorphism** | `runCycle()` calls the subclass's `refusalReason()`; `performInspection(Inspectable, ...)` accepts a ride or a toilet; `toString()` answers per class; `equals`/`compareTo` are overridden. | The same call behaves correctly for different types, and a new attraction kind needs no change to the park, the storage layer or the concurrent run. |
 
-**Concurrency is bounded by ownership.** Each attraction is one task on a fixed thread
-pool, so no two threads touch the same queue or history. The only shared variable is
-the park's `ServedCounter`, whose `AtomicInteger` makes the increment indivisible;
-`invokeAll` starts every task and returns only when all of them have finished, and the
-counter is then checked against the sum of the histories.
+## 7. The optional dashboard
 
-## The optional dashboard
+`web-demo/` is a static page that replays the recorded day. It is **not** the assessed
+part of the submission - the Java model is complete and unchanged without it - and it
+needs no build step, no server and no network.
 
-`web-demo/` is a static page that replays the recorded day. It is not part of the
-assessed console program - the Java model is unchanged by it - and it needs no build
-step, no server and no internet connection.
-
-Open `web-demo/index.html` in a browser. It has two interactions:
+Open `web-demo/index.html` in a browser. It offers two interactions:
 
 1. **Session timeline** - play, pause, step and scrub through the ten recorded scenes.
    Each attraction card shows its operator, its waiting line, its seats served and its
-   cycles, and the "what changed" panel reads the difference between two snapshots as
-   sentences. `Space` plays and pauses, the arrow keys step.
-2. **Visitor data lab** - the same data as a table you can sort by age, by name and
-   ticket type, or by number of visits, search by name or id, and switch between one
-   row per person and one row per seat. Attractions can be opened from the list or
-   found by typing an identifier, which mirrors the lookup in Part 6.
+   cycles, and the "what changed" panel turns the difference between two snapshots into
+   sentences. `Space` plays and pauses; the arrow keys step.
+2. **Visitor data lab** - the same data as a table that can be sorted by age, by name and
+   ticket type, or by number of visits; searched by name or id; and switched between one
+   row per person and one row per seat. Attractions open from the list or by typing an
+   identifier, which mirrors the lookup in Part 6.
+
+![Session timeline](docs/images/session-timeline.png)
 
 ![Visitor data lab](docs/images/visitor-lab.png)
 
-Data comes from `web-demo/data/session.js`, which `SessionJournal` writes during the
-Java run, so the page always shows a real run rather than made up numbers. Re-running
-the program refreshes the page's data.
+The data comes from `web-demo/data/session.js`, which `SessionJournal` writes during the
+Java run, so the page always shows a real run rather than invented numbers; running the
+program again refreshes it. The page also accepts `#lab` and `#s6` in the address to open
+a view or a scene directly.
 
-The page also accepts `#lab` and `#s6` in the address to open a view or a scene
-directly.
+## 8. Limitations (deliberate, per the brief)
 
-## Layout
+* No user interface, no input, and no real staff or visitors: the demonstration drives
+  everything from `main`.
+* One day only - the park is built, run and saved within a single run of the program.
+* The backup holds attractions, operators, queues, histories and cycle counts. Inspection
+  records and gate admissions are not saved, because the brief asks for the park's
+  attractions and their visitors.
+* Inspection results are free text; there is no pass/fail flag to query.
+* `ServedCounter` counts seats served since the counter was created, so a restored park
+  starts its tally again from zero while its histories still hold yesterday's visits.
+* Attractions run a fixed number of cycles in the concurrent demonstration rather than
+  running until their queue drains or the park closes.
 
-```
-A2-yli198/
-  src/                 Java sources (default package, no external libraries)
-  docs/                design notes, the Chinese write-up, video script, checklist
-  tools/               build and packaging scripts (batch wrappers plus PowerShell and sh)
-  web-demo/            static dashboard (optional, not assessed)
-  data/                park backup produced by Part 7
-  logs/                session journal produced by the run
-  README.md
-```
+## 9. Submission checklist
 
-## Commit history
-
-The project was built in the order the brief describes it: the people first, then the
-attraction family, then the queue, the history and the cycle rules, then the park, the
-storage layer, the concurrent run, and finally the dashboard and the documentation.
-`git log --oneline` is the record of that order of work.
-
-## Notes for the marker
-
-- `javac -d out src/*.java` compiles cleanly with no warnings.
-- No third party libraries, no build tool, no package declarations: the project opens
-  in any IDE as a plain Java project with `AssignmentTwo` as the entry point.
-- All comments and identifiers are in English. Every public class and method carries a
-  JavaDoc comment; inline comments explain choices rather than restating the code.
+* [x] `src` contains every source file (21 classes) and the project compiles and runs.
+* [x] `docs/` contains the design notes, the Chinese write-up, the video script, the
+      console transcript and the screenshots.
+* [x] Zip the project folder as `A2-liyuje.zip` (`tools\package.bat` does it).
+* [x] Push the project to a GitHub repository with descriptive commits:
+      <https://github.com/SME152/A2-liyuje>.
+* [ ] Run WakaTime while working and attach the report as `docs/A2-liyuje-WakaTime.png`.
+* [ ] Record the short (max 5 minute) video, upload it to OneDrive and put the link in the
+      comments. `docs/video-script.md` is the outline.
+* [ ] Paste the GenAI declaration in the submission comments
+      (`docs/genai-declaration.txt` has the two statements from the brief).
