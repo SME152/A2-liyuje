@@ -80,6 +80,20 @@ public abstract class Attraction {
         cyclesCompleted++;
     }
 
+    /**
+     * Puts the cycle count back when a saved park is loaded.
+     *
+     * <p>Package private on purpose: the number is otherwise only ever moved by
+     * running a cycle, so nothing outside the storage layer should be able to
+     * rewrite it. A negative count from a damaged file is refused.</p>
+     */
+    void restoreCycleCount(int cycles) {
+        if (cycles < 0) {
+            throw new IllegalArgumentException("A cycle count cannot be negative: " + cycles);
+        }
+        this.cyclesCompleted = cycles;
+    }
+
     /** "Ride" or "Show"; used in log lines and when saving the park. */
     public abstract String getKind();
 

@@ -69,14 +69,26 @@ public class Park {
      * @return the attraction, or null when no attraction carries that id
      */
     public Attraction findAttraction(String id) {
-        Attraction found = attractions.get(id);
+        Attraction found = attractionById(id);
         if (found == null) {
             System.out.println("  Looked up attraction " + id + ": no attraction with that id.");
         } else {
             System.out.println("  Looked up attraction " + id + ": " + found.getKind() + " "
-                    + found.label() + ", " + found.getVisitCount() + " seats served so far.");
+                    + found.label() + ", " + found.getVisitCount()
+                    + (found.getVisitCount() == 1 ? " seat" : " seats") + " served so far.");
         }
         return found;
+    }
+
+    /**
+     * The quiet form of the lookup, for code that asks often and does its own
+     * reporting, such as the storage layer rebuilding the park.
+     */
+    Attraction attractionById(String id) {
+        if (id == null) {
+            return null;
+        }
+        return attractions.get(id.trim());
     }
 
     /** True when an attraction with this id is registered. */
