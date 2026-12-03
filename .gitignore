@@ -1,0 +1,22 @@
+# Compiled output
+out/
+build/
+*.class
+
+# IDE and editor folders
+.idea/
+*.iml
+.vscode/
+nbproject/
+
+# OS clutter
+.DS_Store
+Thumbs.db
+
+# Files the console program writes while it runs
+data/*.txt
+logs/*.journal
+
+# Keep the folders themselves in the repository
+!data/.gitkeep
+!logs/.gitkeep
