@@ -10,14 +10,14 @@ The brief wants the project zipped as `A2-username.zip`. Build it with:
 tools\package.bat
 ```
 
-(on macOS or Linux, `javac -d out src/*.java` then zip the folder by hand)
+(on macOS or Linux, `javac -d bin src/*.java` then zip the folder by hand)
 
 which compiles first (so a broken build cannot be zipped) and writes
-`A2-yli198.zip` next to the project folder containing `src/`, `docs/`, `tools/`,
+`A2-liyuje.zip` next to the project folder containing `src/`, `docs/`, `tools/`,
 `README.md` and the finished dashboard. Compiled output and the `.git` folder are
 left out.
 
-- [ ] Confirm the user name in `A2-yli198` matches your MySCU user name. If it does
+- [ ] Confirm the user name in `A2-liyuje` matches your MySCU user name. If it does
       not, rename the folder and the zip, and update the title in `README.md`.
 - [ ] Upload the zip to the MySCU submission link.
 
@@ -45,7 +45,7 @@ The brief asks for time tracking on the project.
 - [ ] Install the WakaTime plugin in your IDE and log in.
 - [ ] Open this project in the IDE for the remaining work (the plugin records per
       project, so make sure the displayed project name is the one you report).
-- [ ] Export the report and attach it as `A2-yli198-WakaTime.png` (or `.pdf`).
+- [ ] Export the report and attach it as `A2-liyuje-WakaTime.png` (or `.pdf`).
 
 ## 4. Video (maximum 5 minutes)
 
@@ -69,10 +69,10 @@ brief:
 
 ## 6. Final check before you submit
 
-- [ ] `javac -d out src/*.java` is clean and `java -cp out AssignmentTwo` runs to the
+- [ ] `javac -d bin src/*.java` is clean and `java -cp bin AssignmentTwo` runs to the
       end with no exception.
 - [ ] The console shows all eight parts (search for `PART 1` through `PART 8`).
 - [ ] `web-demo/index.html` opens and both views work after a fresh run.
-- [ ] No `out/`, `*.class`, `.idea/` or `data/*.txt` leftovers are committed
+- [ ] No `bin/`, `*.class`, `.idea/` or `data/*.txt` leftovers are committed
       (`.gitignore` covers them).
 - [ ] The zip opens and the sources inside are the ones you pushed.

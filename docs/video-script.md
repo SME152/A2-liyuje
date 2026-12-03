@@ -108,7 +108,7 @@ Show the last console lines: `Seats counted by the shared counter: 12`,
 ## Before recording
 
 - Close the IDE's clutter: one file per pane, readable font size.
-- Pre-run once so `out/` is current and the console text is already scrolled where you
+- Pre-run once so `bin/` is current and the console text is already scrolled where you
   want it.
 - Practise once with a timer; the code tour is easy to over-run.
 - Say the four pillar names out loud as you reach them - the rubric looks for them.

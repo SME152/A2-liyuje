@@ -1,0 +1,22 @@
+GenAI declaration for A2-liyuje
+==============================
+
+The brief requires exactly ONE of the two statements below in the submission
+comments. Delete the one that does not apply before pasting, and fill in the
+square brackets if you keep the first one.
+
+---- Statement 1: used GenAI ----------------------------------------------
+
+I acknowledge that I have used Generative AI tools to complete this assessment
+in accordance with the conditions outlined in the Assessment Brief. I used
+[insert name of GenAI tool(s)] to [briefly describe how the tool(s) were used,
+e.g. generate ideas, check grammar, organise structure].
+
+---- Statement 2: did not use GenAI ---------------------------------------
+
+I acknowledge that I have not knowingly used GenAI to complete this assessment.
+
+--------------------------------------------------------------------------
+Reminder: whatever is declared has to match the conditions in the brief. If
+you used a tool, name it and say what it did; the assessor may ask you to
+explain how it was used.
