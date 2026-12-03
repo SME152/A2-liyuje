@@ -30,6 +30,20 @@ public class Show extends Attraction {
         return durationMinutes;
     }
 
+    /**
+     * A show needs somebody operating it, but it goes ahead even when nobody is
+     * waiting: performers on a stage play to an empty house and the cycle still
+     * counts. This is the whole difference between a show and a ride, and it is
+     * three lines long because everything else is inherited.
+     */
+    @Override
+    protected String refusalReason() {
+        if (!hasOperator()) {
+            return "no operator is assigned";
+        }
+        return null;
+    }
+
     @Override
     protected String describeExtra() {
         return ", duration=" + durationMinutes + " min";

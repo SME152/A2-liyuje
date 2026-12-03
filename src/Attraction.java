@@ -28,6 +28,9 @@ public abstract class Attraction {
     private Staff operator;
     private int cyclesCompleted;
 
+    /** Set when a cycle is refused, so the reason can be shown afterwards. */
+    private String lastRefusalReason;
+
     /**
      * @param id            numeric identifier, unique across the park
      * @param name          the name visitors know the attraction by
@@ -79,6 +82,57 @@ public abstract class Attraction {
 
     /** "Ride" or "Show"; used in log lines and when saving the park. */
     public abstract String getKind();
+
+    /**
+     * The rule for this kind of attraction: what, if anything, stops a cycle
+     * from running right now.
+     *
+     * @return the reason a cycle cannot run, or null when it can
+     */
+    protected abstract String refusalReason();
+
+    /**
+     * Runs one cycle: everyone at the front of the line up to the number of
+     * seats comes off the line, every one of them goes into the visit history,
+     * and the cycle is counted.
+     *
+     * <p>The shared half of the work lives here once. What the subclasses supply
+     * is the only thing that actually differs, which is the rule for whether a
+     * cycle may start: a ride needs somebody waiting, a show performs whether or
+     * not the house is full. The method is final so no subclass can skip
+     * recording the visitors it served.</p>
+     *
+     * @return how many visitors were served by this cycle
+     */
+    public final int runCycle() {
+        String refusal = refusalReason();
+        if (refusal != null) {
+            lastRefusalReason = refusal;
+            System.out.println("  " + label() + " did not run: " + refusal + ".");
+            return 0;
+        }
+        lastRefusalReason = null;
+        List<Visitor> batch = takeNextVisitors(seatsPerCycle);
+        countCycle();
+        System.out.println("  " + label() + " starts cycle " + cyclesCompleted + " with "
+                + batch.size() + (batch.size() == 1 ? " visitor" : " visitors") + " from the line.");
+        for (Visitor visitor : batch) {
+            recordVisit(visitor);
+        }
+        if (batch.isEmpty()) {
+            System.out.println("  " + label() + " finished cycle " + cyclesCompleted
+                    + " with nobody to serve, and it still counts as a cycle.");
+        } else {
+            System.out.println("  " + label() + " finished cycle " + cyclesCompleted + " with "
+                    + batch.size() + " served and " + getWaitingLineSize() + " still waiting.");
+        }
+        return batch.size();
+    }
+
+    /** Why the most recent cycle was refused, or null if it ran. */
+    public String getLastRefusalReason() {
+        return lastRefusalReason;
+    }
 
     /** Name and id in one string, for log lines. */
     public final String label() {

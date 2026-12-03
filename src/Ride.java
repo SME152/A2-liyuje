@@ -63,6 +63,25 @@ public class Ride extends Attraction implements Inspectable {
         return inspection;
     }
 
+    /**
+     * A ride only runs when it is in a position to carry people safely: somebody
+     * is operating it, it is not closed for a check, and at least one visitor is
+     * waiting. Anything else is a refusal, not a cycle.
+     */
+    @Override
+    protected String refusalReason() {
+        if (!hasOperator()) {
+            return "no operator is assigned";
+        }
+        if (isUnderInspection()) {
+            return "it is closed for inspection";
+        }
+        if (isWaitingLineEmpty()) {
+            return "nobody is waiting";
+        }
+        return null;
+    }
+
     @Override
     protected String describeExtra() {
         return ", inspection=" + getInspectionStatus();
