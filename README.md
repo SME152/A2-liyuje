@@ -224,7 +224,23 @@ A run writes four things:
 * **The result is checked, not assumed**: the demonstration compares the counter with the
   sum of the visit histories and prints that they agree (12 and 12).
 
-## 5. Collections at a glance
+## 5. Only the APIs taught in the unit
+
+The brief warns that only concepts covered in the unit may be used, so the solution
+sticks to four groups of classes that the unit's modules cover:
+
+| Group | Used for | Classes |
+| --- | --- | --- |
+| `java.util` collections | queues, histories, lookup, sets | `ArrayDeque`, `ArrayList`, `HashSet`, `LinkedHashMap`, `LinkedHashSet`, `Collections`, `Comparable`, `Comparator` |
+| `java.io` | reading and writing the backup and the journal | `File`, `FileWriter`, `FileReader`, `BufferedWriter`, `BufferedReader`, `PrintWriter`, `IOException`, `Closeable` |
+| `java.util.concurrent` | Part 8 | `ExecutorService`, `Executors`, `Callable`, `Future`, `ExecutionException`, `AtomicInteger` |
+| `String`, `Character`, `Integer` | parsing and validation | `split`, `isDigit`, `parseInt`, `compare` |
+
+There is no JSON library, no build tool, no framework, no stream pipeline, no record or
+text block: the source is plain Java 8 code in the default package, which is why it
+compiles with any JDK from 8 upwards.
+
+## 6. Collections at a glance
 
 | Need | Collection | Why | Rejected |
 | --- | --- | --- | --- |
@@ -235,7 +251,7 @@ A run writes four things:
 | Two orderings | `Comparable` + `Comparator` | one natural order, one separate view | a single comparator trying to do both |
 | Shared total | `AtomicInteger` | indivisible increment from several threads | plain `int` (loses updates), `synchronized` (heavier than needed for one value) |
 
-## 6. The four pillars in this code
+## 7. The four pillars in this code
 
 | Pillar | Where it is applied | Why |
 | --- | --- | --- |
@@ -244,7 +260,7 @@ A run writes four things:
 | **Inheritance** | `Person` -> `Staff`/`Visitor`; `Attraction` -> `Ride`/`Show`. | Shared state, validation and printing are written once; the subclasses add only what differs. |
 | **Polymorphism** | `runCycle()` calls the subclass's `refusalReason()`; `performInspection(Inspectable, ...)` accepts a ride or a toilet; `toString()` answers per class; `equals`/`compareTo` are overridden. | The same call behaves correctly for different types, and a new attraction kind needs no change to the park, the storage layer or the concurrent run. |
 
-## 7. The optional dashboard
+## 8. The optional dashboard
 
 `web-demo/` is a static page that replays the recorded day. It is **not** the assessed
 part of the submission - the Java model is complete and unchanged without it - and it
@@ -270,7 +286,7 @@ Java run, so the page always shows a real run rather than invented numbers; runn
 program again refreshes it. The page also accepts `#lab` and `#s6` in the address to open
 a view or a scene directly.
 
-## 8. Limitations (deliberate, per the brief)
+## 9. Limitations (deliberate, per the brief)
 
 * No user interface, no input, and no real staff or visitors: the demonstration drives
   everything from `main`.
@@ -284,7 +300,7 @@ a view or a scene directly.
 * Attractions run a fixed number of cycles in the concurrent demonstration rather than
   running until their queue drains or the park closes.
 
-## 9. Submission checklist
+## 10. Submission checklist
 
 * [x] `src` contains every source file (21 classes) and the project compiles and runs.
 * [x] `docs/` contains the design notes, the Chinese write-up, the video script, the
