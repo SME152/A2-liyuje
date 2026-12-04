@@ -162,7 +162,9 @@ public final class ParkStorage {
             throw new IllegalArgumentException("There is no file to restore from");
         }
         if (!file.exists()) {
-            throw new ParkStorageException("No backup file at " + file.getAbsolutePath());
+            // Report the path exactly as the caller gave it: an absolute path
+            // would tie the message to one machine and one folder.
+            throw new ParkStorageException("No backup file at " + file.getPath());
         }
         List<String> lines = new ArrayList<>();
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
