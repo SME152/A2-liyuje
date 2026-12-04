@@ -1,9 +1,8 @@
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -33,8 +32,8 @@ public class AssignmentTwo {
         // dashboard in web-demo replays. It only reads the model, and the run
         // carries on if the files cannot be written.
         SessionJournal journal = SessionJournal.start(
-                Paths.get("logs", "session.journal"),
-                Paths.get("web-demo", "data", "session.js"));
+                new File("logs", "session.journal"),
+                new File("web-demo/data", "session.js"));
 
         // ---------------------------------------------------------------
         // Part 1 - Modelling the park's people
@@ -436,7 +435,7 @@ public class AssignmentTwo {
         harbourPark.displayAttractions();
         String stateBeforeSaving = stateSignature(harbourPark);
 
-        Path backupFile = Paths.get("data", "park-backup.txt");
+        File backupFile = new File("data", "park-backup.txt");
         try {
             ParkStorage.save(harbourPark, backupFile);
             Park restored = ParkStorage.restore(backupFile);
@@ -453,7 +452,7 @@ public class AssignmentTwo {
         // A damaged file must not cost the rest of the park's data.
         System.out.println();
         System.out.println("A damaged backup file:");
-        Path damagedFile = Paths.get("data", "park-damaged.txt");
+        File damagedFile = new File("data", "park-damaged.txt");
         writeDamagedBackup(damagedFile);
         try {
             Park recovered = ParkStorage.restore(damagedFile);
@@ -467,7 +466,7 @@ public class AssignmentTwo {
         // A missing file is reported in the same calm way.
         System.out.println();
         try {
-            ParkStorage.restore(Paths.get("data", "no-such-backup.txt"));
+            ParkStorage.restore(new File("data", "no-such-backup.txt"));
         } catch (ParkStorageException e) {
             System.out.println("  Handled a missing file: " + e.getMessage());
         }
@@ -563,9 +562,9 @@ public class AssignmentTwo {
      * Writes a backup that is deliberately damaged in three different ways, so
      * the restore can be seen skipping the bad lines and keeping the good ones.
      */
-    private static void writeDamagedBackup(Path file) {
+    private static void writeDamagedBackup(File file) {
         try (PrintWriter writer = new PrintWriter(
-                Files.newBufferedWriter(file, StandardCharsets.UTF_8))) {
+                new BufferedWriter(new FileWriter(file)))) {
             writer.println("# A2-liyuje theme park backup v1");
             writer.println("PARK|Salvage Park");
             writer.println("STAFF|131|Noor Haddad|31|Attraction operator");

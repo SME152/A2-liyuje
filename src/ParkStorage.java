@@ -1,9 +1,10 @@
 import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -57,23 +58,23 @@ public final class ParkStorage {
      * @param file where to write it
      * @throws ParkStorageException if the file cannot be written
      */
-    public static void save(Park park, Path file) throws ParkStorageException {
+    public static void save(Park park, File file) throws ParkStorageException {
         if (park == null) {
             throw new IllegalArgumentException("There is no park to save");
         }
         if (file == null) {
             throw new IllegalArgumentException("There is no file to save to");
         }
-        Path folder = file.getParent();
+        File folder = file.getParentFile();
         int records = 0;
         try {
-            if (folder != null) {
-                Files.createDirectories(folder);
+            if (folder != null && !folder.exists()) {
+                folder.mkdirs();
             }
             // try-with-resources closes the writer on every exit path, including
             // an exception half way through writing.
             try (PrintWriter writer = new PrintWriter(
-                    Files.newBufferedWriter(file, StandardCharsets.UTF_8))) {
+                    new BufferedWriter(new FileWriter(file)))) {
                 writer.println(FILE_HEADER);
                 records++;
 
@@ -156,15 +157,15 @@ public final class ParkStorage {
      * @throws ParkStorageException if the file is missing, unreadable or not a
      *                              backup at all
      */
-    public static Park restore(Path file) throws ParkStorageException {
+    public static Park restore(File file) throws ParkStorageException {
         if (file == null) {
             throw new IllegalArgumentException("There is no file to restore from");
         }
-        if (!Files.exists(file)) {
-            throw new ParkStorageException("No backup file at " + file.toAbsolutePath());
+        if (!file.exists()) {
+            throw new ParkStorageException("No backup file at " + file.getAbsolutePath());
         }
         List<String> lines = new ArrayList<>();
-        try (BufferedReader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
             String line = reader.readLine();
             while (line != null) {
                 if (!line.trim().isEmpty()) {

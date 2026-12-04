@@ -1,9 +1,9 @@
+import java.io.BufferedWriter;
 import java.io.Closeable;
+import java.io.File;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -29,7 +29,7 @@ public final class SessionJournal implements Closeable {
     private static final String TEXT_HEADER = "# A2-liyuje session journal v1";
     private static final String SEP = "|";
 
-    private final Path scriptFile;
+    private final File scriptFile;
     private final PrintWriter textOut;
     private final boolean enabled;
 
@@ -45,7 +45,7 @@ public final class SessionJournal implements Closeable {
     private boolean sceneOpen;
     private int sceneCounter;
 
-    private SessionJournal(Path scriptFile, PrintWriter textOut, boolean enabled) {
+    private SessionJournal(File scriptFile, PrintWriter textOut, boolean enabled) {
         this.scriptFile = scriptFile;
         this.textOut = textOut;
         this.enabled = enabled;
@@ -58,18 +58,17 @@ public final class SessionJournal implements Closeable {
      * @param scriptFile the data file the dashboard loads
      * @return a journal, disabled if the files could not be opened
      */
-    public static SessionJournal start(Path textFile, Path scriptFile) {
+    public static SessionJournal start(File textFile, File scriptFile) {
         try {
-            Path textFolder = textFile.getParent();
-            if (textFolder != null) {
-                Files.createDirectories(textFolder);
+            File textFolder = textFile.getParentFile();
+            if (textFolder != null && !textFolder.exists()) {
+                textFolder.mkdirs();
             }
-            Path scriptFolder = scriptFile.getParent();
-            if (scriptFolder != null) {
-                Files.createDirectories(scriptFolder);
+            File scriptFolder = scriptFile.getParentFile();
+            if (scriptFolder != null && !scriptFolder.exists()) {
+                scriptFolder.mkdirs();
             }
-            PrintWriter writer = new PrintWriter(
-                    Files.newBufferedWriter(textFile, StandardCharsets.UTF_8));
+            PrintWriter writer = new PrintWriter(new BufferedWriter(new FileWriter(textFile)));
             writer.println(TEXT_HEADER);
             System.out.println("  Session journal: " + textFile + " and " + scriptFile + ".");
             return new SessionJournal(scriptFile, writer, true);
@@ -224,13 +223,17 @@ public final class SessionJournal implements Closeable {
         closeScene();
         textOut.flush();
         textOut.close();
-        try {
-            Files.write(scriptFile, buildScript().getBytes(StandardCharsets.UTF_8));
+        try (PrintWriter scriptOut = new PrintWriter(
+                new BufferedWriter(new FileWriter(scriptFile)))) {
+            scriptOut.print(buildScript());
+            scriptOut.flush();
+            if (scriptOut.checkError()) {
+                throw new IOException("the data file could not be written completely");
+            }
             System.out.println("  Session journal closed with " + sceneBlocks.size() + " scenes.");
         } catch (IOException e) {
             System.out.println("  Could not write " + scriptFile + ": " + e.getMessage());
         }
-
     }
 
     private static String idsOf(List<Visitor> visitors) {
