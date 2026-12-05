@@ -176,6 +176,57 @@
     return chip;
   }
 
+  /*
+     Part 1 of the run is about people rather than attractions, so a scene with
+     no attractions shows the roster that was captured for it.
+  */
+  function renderRoster(peopleInScene) {
+    var wrapper = el("div", "roster");
+
+    if (!peopleInScene || !peopleInScene.length) {
+      wrapper.appendChild(el("p", "hint", "This scene has neither attractions nor people recorded."));
+      attractionsNode.appendChild(wrapper);
+      return;
+    }
+
+    var groups = [
+      {
+        title: "Staff on duty",
+        rows: peopleInScene.filter(function (person) { return person.kind === "STAFF"; })
+      },
+      {
+        title: "Visitors in the park",
+        rows: peopleInScene.filter(function (person) { return person.kind !== "STAFF"; })
+      }
+    ];
+
+    groups.forEach(function (group) {
+      if (!group.rows.length) {
+        return;
+      }
+      var block = el("div", "roster-group");
+      block.appendChild(el("h4", null, group.title + " (" + group.rows.length + ")"));
+      var grid = el("div", "people-grid");
+
+      group.rows.forEach(function (person) {
+        var card = el("div", "person-card");
+        card.appendChild(el("span", "avatar", initials(person.name)));
+        var text = el("div");
+        text.appendChild(el("div", "person-name", person.name));
+        text.appendChild(el("div", "person-meta",
+          (person.kind === "STAFF" ? "Staff " : "Visitor ") + person.id +
+          " \u00b7 age " + person.age + " \u00b7 " + person.extra));
+        card.appendChild(text);
+        grid.appendChild(card);
+      });
+
+      block.appendChild(grid);
+      wrapper.appendChild(block);
+    });
+
+    attractionsNode.appendChild(wrapper);
+  }
+
   function renderAttractions() {
     var current = scene();
     var maxServed = 1;
@@ -184,11 +235,10 @@
     });
 
     clear(attractionsNode);
+    attractionsNode.classList.toggle("is-roster", current.attractions.length === 0);
 
     if (!current.attractions.length) {
-      var note = el("p", "hint", "This part of the run is about the park's people, so there are no attractions to show yet.");
-      note.style.padding = "8px 4px";
-      attractionsNode.appendChild(note);
+      renderRoster(current.people);
       return;
     }
 
@@ -391,11 +441,15 @@
       child.classList.toggle("is-active", index === state.index);
     });
 
-    // Keep the current chapter visible in the horizontal strip.
+    // Keep the current chapter visible in the horizontal strip. The rectangles
+    // are compared against the strip itself, so the result does not depend on
+    // where the strip happens to sit on the page.
     var activeChapter = chaptersNode.children[state.index];
     if (activeChapter) {
-      chaptersNode.scrollLeft = Math.max(0,
-        activeChapter.offsetLeft - chaptersNode.clientWidth / 2 + activeChapter.offsetWidth / 2);
+      var strip = chaptersNode.getBoundingClientRect();
+      var chip = activeChapter.getBoundingClientRect();
+      var offset = (chip.left - strip.left) - (strip.width - chip.width) / 2;
+      chaptersNode.scrollLeft = Math.max(0, chaptersNode.scrollLeft + offset);
     }
   }
 
