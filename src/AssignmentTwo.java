@@ -139,7 +139,9 @@ public class AssignmentTwo {
 
         // A toilet is not an attraction, but it honours the same contract, so
         // the very same staff method looks after it.
-        safetyOfficer.performInspection(gateToilets, "Deep cleaned and restocked");
+        InspectionRecord toiletCheck = safetyOfficer.performInspection(gateToilets,
+                "Deep cleaned and restocked");
+        System.out.println("  Recorded: " + toiletCheck);
         System.out.println("  Status: " + gateToilets.getInspectionStatus());
 
         // Both items keep their own record of every check, so the state of an
@@ -586,33 +588,44 @@ public class AssignmentTwo {
 
     /**
      * Describes the parts of a park that a backup has to preserve: which
-     * attractions exist, who operates them, who is waiting, who has been served
-     * and how many cycles have run. Comparing two of these strings is how the
-     * restore is checked in Part 7.
+     * attractions exist, how many seats a cycle serves, who operates them, the
+     * full details of the visitors waiting and served, and how many cycles have
+     * run. Comparing two of these strings is how the restore is checked in
+     * Part 7, and because the visitor details are included the check is not
+     * satisfied by the right ids alone.
      */
     private static String stateSignature(Park park) {
         StringBuilder signature = new StringBuilder();
         for (Attraction attraction : park.getAttractions()) {
             signature.append(attraction.getId()).append('/')
                     .append(attraction.getKind()).append('/')
+                    .append(attraction.getName()).append('/')
+                    .append(attraction.getSeatsPerCycle()).append('/')
                     .append(attraction.getOperator() == null ? "none"
-                            : attraction.getOperator().getId()).append('/')
-                    .append(visitorIds(attraction.getWaitingVisitors())).append('/')
-                    .append(visitorIds(attraction.getServedVisitors())).append('/')
-                    .append(attraction.getCyclesCompleted()).append('\n');
+                            : attraction.getOperator().getName() + '('
+                                    + attraction.getOperator().getId() + ')')
+                    .append('/').append(visitorDetails(attraction.getWaitingVisitors()))
+                    .append('/').append(visitorDetails(attraction.getServedVisitors()))
+                    .append('/').append(attraction.getCyclesCompleted()).append('\n');
         }
         return signature.toString();
     }
 
-    /** Joins visitor ids with commas, in the order the list holds them. */
-    private static String visitorIds(List<Visitor> visitors) {
-        StringBuilder ids = new StringBuilder();
+    /**
+     * Writes id, name, age and ticket for each visitor, in list order, so a
+     * restored park can be compared with the saved one field by field.
+     */
+    private static String visitorDetails(List<Visitor> visitors) {
+        StringBuilder details = new StringBuilder();
         for (Visitor visitor : visitors) {
-            if (ids.length() > 0) {
-                ids.append(',');
+            if (details.length() > 0) {
+                details.append(',');
             }
-            ids.append(visitor.getId());
+            details.append(visitor.getId()).append(':')
+                    .append(visitor.getName()).append(':')
+                    .append(visitor.getAge()).append(':')
+                    .append(visitor.getTicketType());
         }
-        return ids.toString();
+        return details.toString();
     }
 }
