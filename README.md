@@ -310,7 +310,7 @@ The assessment is submitted on MySCU with five items:
 | The repository link | <https://github.com/SME152/A2-liyuje> |
 | The WakaTime report | `A2-liyuje-WakaTime.png`, exported from the dashboard for the assessment period |
 | The video link | uploaded to the SCU OneDrive, link given in the submission comments |
-| The GenAI declaration | in the submission comments; both statements from the brief are in `docs/genai-declaration.txt` |
+| The GenAI declaration | in the submission comments, as the brief requires |
 
 The project itself is complete: `src` holds all 21 classes, the program compiles and runs
 with no warnings, and every part of the brief is demonstrated in `AssignmentTwo.main`.
