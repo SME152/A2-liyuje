@@ -55,6 +55,7 @@ Built Toilet[Main Gate Toilets (601), accessible=true, status=open, never inspec
 Priya Raman (105) starts an inspection of the Main Gate Toilets (601).
   Main Gate Toilets (601) is now CLOSED while Priya Raman (105) carries out the inspection.
   Main Gate Toilets (601) inspection recorded: Deep cleaned and restocked. It is open again.
+  Recorded: Inspection[Main Gate Toilets (601) by Priya Raman (105): Deep cleaned and restocked]
   Status: open, last inspection: Deep cleaned and restocked
   Inspection records: ride 1, toilet 1.
   The Dolphin Show can be inspected: false
@@ -342,31 +343,31 @@ PART 8 - Running the park concurrently
   Pablo Serrano (1012) joined the line at Riverbank Show (953). There are now 2 visitors waiting.
 
   4 attractions start running in parallel, 2 cycles each.
+  Creek Rapids (952) starts cycle 1 with 4 visitors from the line.
+  Lantern Parade (954) starts cycle 1 with 0 visitors from the line.
+  Lantern Parade (954) finished cycle 1 with nobody to serve, and it still counts as a cycle.
+  Lantern Parade (954) starts cycle 2 with 0 visitors from the line.
+  Lantern Parade (954) finished cycle 2 with nobody to serve, and it still counts as a cycle.
   Canyon Racer (951) starts cycle 1 with 3 visitors from the line.
   Recorded Elena Rossi (1001) in the visit history of Canyon Racer (951).
-  Creek Rapids (952) starts cycle 1 with 4 visitors from the line.
+  Riverbank Show (953) starts cycle 1 with 2 visitors from the line.
   Recorded Kavya Nair (1007) in the visit history of Creek Rapids (952).
   Recorded Liam Doyle (1008) in the visit history of Creek Rapids (952).
-  Recorded Faisal Rahman (1002) in the visit history of Canyon Racer (951).
-  Recorded Greta Jansen (1003) in the visit history of Canyon Racer (951).
-  Lantern Parade (954) starts cycle 1 with 0 visitors from the line.
   Recorded Mira Haddad (1009) in the visit history of Creek Rapids (952).
   Recorded Nils Andersen (1010) in the visit history of Creek Rapids (952).
   Creek Rapids (952) finished cycle 1 with 4 served and 0 still waiting.
   Creek Rapids (952) did not run: nobody is waiting.
+  Recorded Faisal Rahman (1002) in the visit history of Canyon Racer (951).
+  Recorded Oona Kelly (1011) in the visit history of Riverbank Show (953).
+  Recorded Pablo Serrano (1012) in the visit history of Riverbank Show (953).
+  Recorded Greta Jansen (1003) in the visit history of Canyon Racer (951).
+  Riverbank Show (953) finished cycle 1 with 2 served and 0 still waiting.
   Canyon Racer (951) finished cycle 1 with 3 served and 3 still waiting.
-  Lantern Parade (954) finished cycle 1 with nobody to serve, and it still counts as a cycle.
   Canyon Racer (951) starts cycle 2 with 3 visitors from the line.
   Recorded Hyun Park (1004) in the visit history of Canyon Racer (951).
   Recorded Imani Cole (1005) in the visit history of Canyon Racer (951).
   Recorded Jonas Weber (1006) in the visit history of Canyon Racer (951).
-  Lantern Parade (954) starts cycle 2 with 0 visitors from the line.
-  Lantern Parade (954) finished cycle 2 with nobody to serve, and it still counts as a cycle.
   Canyon Racer (951) finished cycle 2 with 3 served and 0 still waiting.
-  Riverbank Show (953) starts cycle 1 with 2 visitors from the line.
-  Recorded Oona Kelly (1011) in the visit history of Riverbank Show (953).
-  Recorded Pablo Serrano (1012) in the visit history of Riverbank Show (953).
-  Riverbank Show (953) finished cycle 1 with 2 served and 0 still waiting.
   Riverbank Show (953) starts cycle 2 with 0 visitors from the line.
   Riverbank Show (953) finished cycle 2 with nobody to serve, and it still counts as a cycle.
   Every attraction has finished. Seats served during this run: 12
@@ -382,5 +383,5 @@ PART 8 - Running the park concurrently
   Seats counted by the shared counter: 12
   Seats found in the visit histories: 12
   Both agree: true
-  The concurrent run took 9 ms.
+  The concurrent run took 8 ms.
   Session journal closed with 10 scenes.
