@@ -303,13 +303,13 @@ a view or a scene directly.
 ## 10. Submission checklist
 
 * [x] `src` contains every source file (21 classes) and the project compiles and runs.
-* [x] `docs/` contains the design notes, the Chinese write-up, the video script, the
-      console transcript and the screenshots.
+* [x] `docs/` contains the design notes, the Chinese write-up, the console transcript and
+      the screenshots.
 * [x] Zip the project folder as `A2-liyuje.zip` (`tools\package.bat` does it).
 * [x] Push the project to a GitHub repository with descriptive commits:
       <https://github.com/SME152/A2-liyuje>.
 * [ ] Run WakaTime while working and attach the report as `docs/A2-liyuje-WakaTime.png`.
 * [ ] Record the short (max 5 minute) video, upload it to OneDrive and put the link in the
-      comments. `docs/video-script.md` is the outline.
+      comments.
 * [ ] Paste the GenAI declaration in the submission comments
       (`docs/genai-declaration.txt` has the two statements from the brief).

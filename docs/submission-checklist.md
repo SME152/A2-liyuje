@@ -49,8 +49,8 @@ The brief asks for time tracking on the project.
 
 ## 4. Video (maximum 5 minutes)
 
-- [ ] Follow `docs/video-script.md`; it maps the four pillars and the collection
-      choices to specific files.
+- [ ] Cover the four pillars and the collection choices, pointing at the code; the
+      per-part notes in `docs/design-notes.md` are the material to talk from.
 - [ ] Upload to your SCU OneDrive and create a shareable link.
 - [ ] Put the link in the submission comments.
 
