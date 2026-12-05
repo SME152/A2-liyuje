@@ -300,16 +300,17 @@ a view or a scene directly.
 * Attractions run a fixed number of cycles in the concurrent demonstration rather than
   running until their queue drains or the park closes.
 
-## 10. Submission checklist
+## 10. What the brief asks for
 
-* [x] `src` contains every source file (21 classes) and the project compiles and runs.
-* [x] `docs/` contains the design notes, the Chinese write-up, the console transcript and
-      the screenshots.
-* [x] Zip the project folder as `A2-liyuje.zip` (`tools\package.bat` does it).
-* [x] Push the project to a GitHub repository with descriptive commits:
-      <https://github.com/SME152/A2-liyuje>.
-* [ ] Run WakaTime while working and attach the report as `docs/A2-liyuje-WakaTime.png`.
-* [ ] Record the short (max 5 minute) video, upload it to OneDrive and put the link in the
-      comments.
-* [ ] Paste the GenAI declaration in the submission comments
-      (`docs/genai-declaration.txt` has the two statements from the brief).
+The assessment is submitted on MySCU with five items:
+
+| Item | Where it is |
+| --- | --- |
+| The Java project | `A2-liyuje.zip`, built by `tools\package.bat` from this folder |
+| The repository link | <https://github.com/SME152/A2-liyuje> |
+| The WakaTime report | `A2-liyuje-WakaTime.png`, exported from the dashboard for the assessment period |
+| The video link | uploaded to the SCU OneDrive, link given in the submission comments |
+| The GenAI declaration | in the submission comments; both statements from the brief are in `docs/genai-declaration.txt` |
+
+The project itself is complete: `src` holds all 21 classes, the program compiles and runs
+with no warnings, and every part of the brief is demonstrated in `AssignmentTwo.main`.
